@@ -50,6 +50,7 @@ With `style: cqrs-event-sourcing`, steps 3 to 6 follow `references/event-sourcin
 | Event Sourcing | `references/event-sourcing.md` | `style: cqrs-event-sourcing`: event store, events and upcasting, aggregates, handlers, projections with checkpoints, snapshots, personal data, review signals |
 | Axon Framework | `references/axon.md` | `event-store: axon`: version selection, event store question, what Axon replaces, what still applies |
 | Kafka | `references/kafka.md` | `transport: kafka`: outbox, relay, topics, consumers, dead-letter topic; relay from the event store for Event Sourcing |
+| Saga | `references/saga.md` | A process spanning several services or aggregates: choreography or orchestration, compensating actions |
 | Testing | `references/testing.md` | Always: handler, outbox, projection and end-to-end tests; aggregate, event store and upcaster tests for Event Sourcing |
 
 ## Constraints

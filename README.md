@@ -104,10 +104,9 @@ Reusable knowledge that Claude loads contextually:
 | `spring-boot` | Core Spring Boot development with 7 reference guides (web incl. Problem Details and paging, OpenAPI with springdoc 3, data incl. Flyway migrations, security, cloud, Spring AI 2.x, testing) |
 | `code-quality` | Review checklist loaded on demand from 6 references (correctness, security, performance, Spring signals, REST semantics, code smells); points to `conventions` and other skills for project rules instead of repeating them |
 | `event-driven` | CQRS and Event Sourcing with 6 reference guides: topology (separate command and query services, or a single service), CQRS (commands, queries, events, projections), Event Sourcing (PostgreSQL event store, aggregates rebuilt from events, upcasting, projections with checkpoints), Axon Framework, Kafka (transactional outbox, relay, consumers) or in-process events with Spring Modulith, testing |
-| `design-patterns` | Classic patterns (Factory, Builder, Strategy) + enterprise (Saga, and short summaries of Outbox and CQRS that link to `event-driven`) |
 | `review-triage` | How to answer review feedback (PR comments, reviews, bot findings) without implementing everything: verify each remark against the code, accept, partly accept, reject or defer it with a one-line reason, and report point by point |
 | `testing-patterns` | JUnit 5, Mockito, MockMvc, RestTestClient, Testcontainers with @ServiceConnection, relation and status-endpoint integration tests, Podman |
-| `java-modern` | Java 21+ features: records, sealed classes, pattern matching, virtual threads |
+| `java-modern` | Java 21+ choices for Spring Boot: records vs entities, sealed types with exhaustive switch, virtual threads and pinning, text blocks |
 | `jpa-patterns` | JPA/Hibernate pitfalls (N+1, lazy loading), Hibernate 6/7, optimistic locking across HTTP requests, relation writes with OSIV off, schema drift |
 | `logging-patterns` | Structured JSON logging, SLF4J, MDC, AI-friendly formats |
 
@@ -260,13 +259,6 @@ You can also invoke skills and agents directly:
 │   │       ├── security.md
 │   │       ├── smells.md
 │   │       └── spring-conventions.md
-│   ├── design-patterns/
-│   │   ├── SKILL.md
-│   │   └── references/
-│   │       ├── behavioral.md
-│   │       ├── creational.md
-│   │       ├── enterprise.md
-│   │       └── structural.md
 │   ├── event-driven/
 │   │   ├── SKILL.md
 │   │   └── references/

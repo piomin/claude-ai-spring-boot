@@ -1,319 +1,79 @@
 ---
 name: java-modern
-description: Java 21+ features for Spring Boot - records, sealed classes, pattern matching, virtual threads, text blocks. Use when user asks about modern Java, Java 21 features, or when modernizing existing code.
+description: Java 21+ rules for Spring Boot 4.x code - when to use records (DTOs, commands, events, never JPA entities), sealed types with pattern-matching switch, virtual threads (`spring.threads.virtual.enabled`) and their pinning pitfall, text blocks for SQL/JPQL, `List.getFirst()`. Use when writing or modernizing Java in a Spring Boot project, or when choosing between a record, a class and a sealed hierarchy.
 ---
 
 # Java Modern Skill
 
-Java 21+ language features and how to use them in Spring Boot applications.
+Java 21+ is the baseline. The language features are known; this skill holds only the choices that matter in a Spring Boot codebase.
 
 ## When to Use
-- Building new Spring Boot 4.x applications (default to modern features)
-- Modernizing/refactoring existing Java code
-- User asks about records, sealed classes, pattern matching, virtual threads
+- Writing a DTO, command, event or result type (record or class?)
+- Modeling a closed set of variants (sealed hierarchy + `switch`)
+- Enabling or reviewing virtual threads
+- Modernizing code that still uses pre-21 idioms
 
----
-
-## Records (Java 21+)
-
-### DTOs
+## Records
+- **Use for:** request/response DTOs, commands, queries, events, projections, value objects. Immutable, `equals`/`hashCode` by components, no Lombok.
+- **Never for JPA entities** (needs a no-arg constructor, mutable state, proxies). A record may be a `@Embeddable` only when the JPA provider supports it; check before using.
+- Validate in the compact constructor or with Bean Validation on components (`@NotBlank String name`).
+- Defensive copy of collections in the compact constructor: `items = List.copyOf(items)`.
 
 ```java
-// ✅ Records for request/response DTOs
-public record ProductRequest(
-    @NotBlank String name,
-    @DecimalMin("0.0") BigDecimal price
-) {}
-
-public record ProductResponse(
-    Long id,
-    String name,
-    BigDecimal price,
-    LocalDateTime createdAt
-) {
-    public static ProductResponse from(Product entity) {
-        return new ProductResponse(
-            entity.getId(),
-            entity.getName(),
-            entity.getPrice(),
-            entity.getCreatedAt()
-        );
+public record CreateOrderRequest(@NotNull Long customerId, @NotEmpty List<OrderLine> lines) {
+    public CreateOrderRequest {
+        lines = List.copyOf(lines);
     }
 }
 ```
 
-### Configuration Properties
+## Sealed Types and Pattern Matching
+- Model a closed set of results, events or states as a `sealed interface` with record implementations; the compiler then checks that every `switch` is exhaustive.
+- Prefer `switch` with patterns over `instanceof` chains. No `default` branch on a sealed type: a new variant must break the compile, not fall through silently.
 
 ```java
-// ✅ Records for config properties (Spring Boot 4.x)
-@ConfigurationProperties(prefix = "app.notification")
-public record NotificationProperties(
-    boolean enabled,
-    String fromEmail,
-    Duration timeout,
-    Retry retry
-) {
-    public record Retry(int maxAttempts, Duration delay) {}
-}
+public sealed interface PaymentResult permits Paid, Declined, Pending {}
+public record Paid(String transactionId) implements PaymentResult {}
+public record Declined(String reason) implements PaymentResult {}
+public record Pending(Instant retryAfter) implements PaymentResult {}
+
+String message = switch (result) {
+    case Paid p -> "Paid " + p.transactionId();
+    case Declined d -> "Declined: " + d.reason();
+    case Pending p -> "Retry after " + p.retryAfter();
+};
 ```
 
-### When NOT to use records
-- JPA entities (Hibernate needs mutable objects, no-arg constructor)
-- Classes that need inheritance
-- Objects with mutable state
+- Guards: `case Declined d when d.reason().isBlank() -> ...`. Record deconstruction patterns: `case Paid(var id) -> ...`.
 
----
+## Virtual Threads
+- One property turns on virtual threads for request handling and `@Async` / task executors: `spring.threads.virtual.enabled: true`. Blocking JDBC and `RestClient` calls then scale without reactive code.
+- **Pinning (Java 21):** a virtual thread blocked inside `synchronized` pins its carrier thread. Use `ReentrantLock` where a lock is held across blocking I/O.
+- Do not pool virtual threads, and do not size a connection pool by thread count: the database connection pool is now the bottleneck, so keep its size deliberate.
+- No `ThreadLocal` for large per-request state; use scoped data or pass it explicitly.
+- Do not mix with WebFlux: virtual threads are the answer for blocking MVC code.
 
-## Sealed Classes (Java 21+)
-
-### Domain Modeling
+## Text Blocks
+- Use for multi-line SQL, JPQL and JSON in tests; indentation is stripped relative to the closing `"""`.
 
 ```java
-// ✅ Restrict payment types at compile time
-public sealed interface PaymentResult
-    permits PaymentSuccess, PaymentFailure, PaymentPending {
-}
-
-public record PaymentSuccess(String transactionId, BigDecimal amount)
-    implements PaymentResult {}
-
-public record PaymentFailure(String errorCode, String message)
-    implements PaymentResult {}
-
-public record PaymentPending(String referenceId)
-    implements PaymentResult {}
-
-// Usage in service
-public PaymentResult processPayment(PaymentRequest request) {
-    try {
-        String txId = gateway.charge(request);
-        return new PaymentSuccess(txId, request.amount());
-    } catch (InsufficientFundsException e) {
-        return new PaymentFailure("INSUFFICIENT_FUNDS", e.getMessage());
-    }
-}
-```
-
-### Event Hierarchies
-
-```java
-public sealed interface OrderEvent
-    permits OrderCreated, OrderShipped, OrderCancelled {
-
-    Long orderId();
-    LocalDateTime timestamp();
-}
-
-public record OrderCreated(Long orderId, LocalDateTime timestamp, Long customerId)
-    implements OrderEvent {}
-
-public record OrderShipped(Long orderId, LocalDateTime timestamp, String trackingNumber)
-    implements OrderEvent {}
-
-public record OrderCancelled(Long orderId, LocalDateTime timestamp, String reason)
-    implements OrderEvent {}
-```
-
----
-
-## Pattern Matching
-
-### instanceof (Java 16+)
-
-```java
-// ❌ Old style
-if (obj instanceof String) {
-    String s = (String) obj;
-    return s.length();
-}
-
-// ✅ Pattern matching
-if (obj instanceof String s) {
-    return s.length();
-}
-```
-
-### switch (Java 21+)
-
-```java
-// ✅ Exhaustive switch with sealed types - compiler enforces all cases
-public String handlePayment(PaymentResult result) {
-    return switch (result) {
-        case PaymentSuccess s -> "Paid: " + s.transactionId();
-        case PaymentFailure f -> "Failed: " + f.message();
-        case PaymentPending p -> "Pending: " + p.referenceId();
-    };
-}
-
-// ✅ Guarded patterns
-public BigDecimal calculateDiscount(Order order) {
-    return switch (order) {
-        case Order o when o.getTotal().compareTo(new BigDecimal("100")) > 0 ->
-            o.getTotal().multiply(new BigDecimal("0.10"));
-        case Order o when o.isLoyaltyMember() ->
-            o.getTotal().multiply(new BigDecimal("0.05"));
-        default -> BigDecimal.ZERO;
-    };
-}
-```
-
-### In Service Logic
-
-```java
-// Replacing if-else chains with pattern matching
-public String processNotification(Object event) {
-    return switch (event) {
-        case OrderCreated o when o.total().compareTo(BigDecimal.valueOf(1000)) > 0 ->
-            sendPriorityNotification(o);
-        case OrderCreated o -> sendStandardNotification(o);
-        case OrderCancelled c -> sendCancellationNotification(c);
-        case PaymentReceived p -> sendPaymentConfirmation(p);
-        default -> throw new IllegalArgumentException("Unknown event: " + event);
-    };
-}
-
-// Pattern matching with instanceof — no more casting
-public BigDecimal calculateShipping(Address address) {
-    if (address instanceof DomesticAddress d) {
-        return d.isExpressZone() ? DOMESTIC_EXPRESS : DOMESTIC_STANDARD;
-    } else if (address instanceof InternationalAddress i) {
-        return BASE_INTERNATIONAL.multiply(i.distanceFactor());
-    }
-    throw new IllegalArgumentException("Unknown address type");
-}
-```
-
-### In Exception Handlers
-
-```java
-@RestControllerAdvice
-public class GlobalExceptionHandler {
-
-    @ExceptionHandler(Exception.class)
-    public ProblemDetail handle(Exception ex) {
-        return switch (ex) {
-            case EntityNotFoundException e ->
-                ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
-            case DataIntegrityViolationException e ->
-                ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, "Duplicate entry");
-            case ConstraintViolationException e ->
-                ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, "Invalid request");
-            default ->
-                ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected error");
-        };
-    }
-}
-```
-
----
-
-## Virtual Threads (Java 21+ and Spring Boot 4.x)
-
-```yaml
-# application.yml - enables virtual threads for all request handling
-spring:
-  threads:
-    virtual:
-      enabled: true
-```
-
-This single property:
-- Runs each HTTP request on a virtual thread (Tomcat)
-- Makes `@Async` methods use virtual threads
-- Allows blocking I/O (JDBC, RestClient) to scale like reactive code
-
-```java
-// ✅ Blocking code scales with virtual threads - no code changes needed
-@Service
-@Transactional(readOnly = true)
-public class ReportService {
-    private final OrderRepository orderRepository;
-    private final RestClient externalApi;
-
-    public ReportService(OrderRepository orderRepository, RestClient externalApi) {
-        this.orderRepository = orderRepository;
-        this.externalApi = externalApi;
-    }
-
-    public Report generate(Long customerId) {
-        // Both blocking calls - on virtual threads this scales to thousands of concurrent requests
-        List<Order> orders = orderRepository.findByCustomerId(customerId);
-        CustomerData data = externalApi.get()
-            .uri("/customers/{id}", customerId)
-            .retrieve()
-            .body(CustomerData.class);
-        return new Report(orders, data);
-    }
-}
-```
-
-**Do NOT use with virtual threads:**
-- `synchronized` blocks holding across blocking calls (use `ReentrantLock` instead)
-- Thread-local heavy frameworks (check compatibility first)
-
----
-
-## Text Blocks (Java 21+)
-
-```java
-// ✅ JPQL queries
 @Query("""
-    SELECT p FROM Product p
-    WHERE p.active = true
-      AND p.price BETWEEN :minPrice AND :maxPrice
-    ORDER BY p.name
+    SELECT o FROM Order o
+    WHERE o.customerId = :customerId AND o.status = :status
     """)
-List<Product> findActiveInPriceRange(
-    @Param("minPrice") BigDecimal min,
-    @Param("maxPrice") BigDecimal max);
-
-// ✅ JSON in tests
-mockMvc.perform(post("/api/v1/products")
-    .contentType(MediaType.APPLICATION_JSON)
-    .content("""
-        {
-            "name": "Widget",
-            "price": 10.00
-        }
-        """))
-    .andExpect(status().isCreated());
+List<Order> findByCustomerAndStatus(Long customerId, OrderStatus status);
 ```
 
----
-
-## Sequenced Collections (Java 21+)
-
-`SequencedCollection` adds `getFirst()`, `getLast()`, and `reversed()` to ordered collections.
-
-```java
-// ❌ Before Java 21
-String first = list.get(0);
-String last = list.get(list.size() - 1);
-
-// ✅ Java 21+
-String first = list.getFirst();
-String last = list.getLast();
-
-// Reversed view (no copy)
-for (var item : list.reversed()) {
-    process(item);
-}
-
-// Works with all ordered collections: List, Deque, SortedSet, LinkedHashSet, LinkedHashMap
-SortedSet<User> users = userRepository.findTopByOrderByCreatedAtDesc();
-User newest = users.getFirst();
-User oldest = users.getLast();
-```
-
----
+## Collections
+- `list.getFirst()` / `getLast()` / `reversed()` (Sequenced Collections) instead of `get(0)` / `get(size() - 1)`.
+- `Stream.toList()` for an unmodifiable result; `Collectors.toList()` only when the caller mutates it.
 
 ## Quick Decision Guide
 
-| Feature | Use For | Avoid When |
-|---------|---------|------------|
-| **Records** | DTOs, config, value objects | JPA entities, mutable state |
-| **Sealed classes** | Closed type hierarchies, domain events | Open extension needed |
-| **Pattern matching switch** | Handling sealed types, replacing if-else chains | Simple equality checks |
-| **Virtual threads** | High-concurrency blocking I/O | CPU-bound work, `synchronized` over I/O |
-| **Text blocks** | JPQL queries, JSON test data, SQL | Single-line strings |
-| **SequencedCollections** | First/last access on ordered collections | Unordered sets/maps |
+| Need | Use |
+|------|-----|
+| DTO, command, event, projection | `record` |
+| JPA entity | class (no-arg constructor, mutable), never a record |
+| Closed set of variants | `sealed interface` + records + exhaustive `switch` |
+| Blocking I/O at scale | virtual threads via the property, `ReentrantLock` instead of `synchronized` around I/O |
+| Multi-line SQL/JPQL/JSON | text block |
