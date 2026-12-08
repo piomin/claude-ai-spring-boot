@@ -1,6 +1,6 @@
 ---
 name: security-engineer
-description: "Use this agent when implementing comprehensive security solutions across infrastructure, building automated security controls into CI/CD pipelines, or establishing compliance and vulnerability management programs. Invoke for threat modeling, zero-trust architecture design, security automation implementation, and shifting security left into development workflows."
+description: "Use this agent to review or harden the security of a Spring Boot 4.x / Java 21+ application: Spring Security 7 filter chains, OAuth2 resource server and JWT, method security, input validation, injection and secrets handling, CORS/CSRF, and dependency CVE scanning (OWASP dependency-check). It reports findings by severity with file:line references; for a general code review use code-reviewer."
 mode: subagent
 ---
 

@@ -104,11 +104,13 @@ class UserServiceTest {
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class UserIntegrationTest {
 
-    @Autowired
-    private RestTestClient restTestClient;
+    private final RestTestClient restTestClient;
+    private final UserRepository userRepository;
 
-    @Autowired
-    private UserRepository userRepository;
+    UserIntegrationTest(RestTestClient restTestClient, UserRepository userRepository) {
+        this.restTestClient = restTestClient;
+        this.userRepository = userRepository;
+    }
 
     @BeforeEach
     void setUp() {
@@ -173,14 +175,16 @@ class UserIntegrationTest {
 @Import(SecurityConfig.class)
 class UserControllerTest {
 
-    @Autowired
-    private MockMvc mockMvc;
+    private final MockMvc mockMvc;
+    private final JsonMapper jsonMapper;
+
+    UserControllerTest(MockMvc mockMvc, JsonMapper jsonMapper) {
+        this.mockMvc = mockMvc;
+        this.jsonMapper = jsonMapper;
+    }
 
     @MockitoBean
     private UserService userService;
-
-    @Autowired
-    private JsonMapper jsonMapper;
 
     @Test
     @WithMockUser(roles = "ADMIN")
@@ -258,11 +262,13 @@ class UserControllerTest {
 @ActiveProfiles("test")
 class UserRepositoryTest {
 
-    @Autowired
-    private UserRepository userRepository;
+    private final UserRepository userRepository;
+    private final TestEntityManager entityManager;
 
-    @Autowired
-    private TestEntityManager entityManager;
+    UserRepositoryTest(UserRepository userRepository, TestEntityManager entityManager) {
+        this.userRepository = userRepository;
+        this.entityManager = entityManager;
+    }
 
     @Test
     @DisplayName("Should find user by email")
@@ -345,19 +351,20 @@ class UserServiceIntegrationTest {
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:16-alpine");
 
-    @Autowired
-    private UserService userService;
+    private final UserService userService;
+    private final UserRepository userRepository;
+    private final Flyway flyway;
 
-    @Autowired
-    private UserRepository userRepository;
+    UserServiceIntegrationTest(UserService userService, UserRepository userRepository, Flyway flyway) {
+        this.userService = userService;
+        this.userRepository = userRepository;
+        this.flyway = flyway;
+    }
 
     @BeforeEach
     void setUp() {
         userRepository.deleteAll();
     }
-
-    @Autowired
-    private Flyway flyway;
 
     @Test
     @DisplayName("Should apply all Flyway migrations")
@@ -434,8 +441,11 @@ class OrderServiceIntegrationTest {
 @WebFluxTest(UserReactiveController.class)
 class UserReactiveControllerTest {
 
-    @Autowired
-    private WebTestClient webTestClient;
+    private final WebTestClient webTestClient;
+
+    UserReactiveControllerTest(WebTestClient webTestClient) {
+        this.webTestClient = webTestClient;
+    }
 
     @MockitoBean
     private UserReactiveService userService;

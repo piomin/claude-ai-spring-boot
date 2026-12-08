@@ -117,7 +117,7 @@ The plugin enforces these rules via the `conventions` skill:
 
 - **Architecture decision** — asked once for a new project and recorded in its `CLAUDE.md` / `AGENTS.md` (see below)
 - **No Lombok** — explicit constructors, getters/setters, `LoggerFactory.getLogger()`
-- **Constructor injection** — no `@Autowired` on fields
+- **Constructor injection** — never `@Autowired`, in production code and in tests
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
 - **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)
@@ -260,7 +260,13 @@ You can also invoke skills and agents directly:
 │   │       ├── security.md
 │   │       ├── smells.md
 │   │       └── spring-conventions.md
-│   ├── design-patterns/SKILL.md
+│   ├── design-patterns/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── behavioral.md
+│   │       ├── creational.md
+│   │       ├── enterprise.md
+│   │       └── structural.md
 │   ├── event-driven/
 │   │   ├── SKILL.md
 │   │   └── references/
@@ -271,8 +277,21 @@ You can also invoke skills and agents directly:
 │   │       ├── testing.md
 │   │       └── topology.md
 │   ├── java-modern/SKILL.md
-│   ├── jpa-patterns/SKILL.md
-│   ├── logging-patterns/SKILL.md
+│   ├── jpa-patterns/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── entity-design.md
+│   │       ├── lazy-loading.md
+│   │       ├── n-plus-one.md
+│   │       ├── queries.md
+│   │       └── transactions-and-locking.md
+│   ├── logging-patterns/
+│   │   ├── SKILL.md
+│   │   └── references/
+│   │       ├── ai-friendly-logging.md
+│   │       ├── legacy-setup.md
+│   │       ├── mdc.md
+│   │       └── slf4j-basics.md
 │   ├── review-triage/SKILL.md
 │   ├── spring-boot/
 │   │   ├── SKILL.md
@@ -284,18 +303,23 @@ You can also invoke skills and agents directly:
 │   │       ├── security.md
 │   │       ├── testing.md
 │   │       └── web.md
-│   └── testing-patterns/SKILL.md
+│   └── testing-patterns/
+│       ├── SKILL.md
+│       └── references/
+│           ├── integration-tests.md
+│           ├── parameterized-tests.md
+│           └── slice-tests.md
 ├── README.md
 └── LICENSE
 ```
 
 ## Releases
 
-Pushing a tag without a prefix, for example `1.3.2`, runs `.github/workflows/publish-skills.yml`. It checks the frontmatter of skills and agents and that the tag equals the version in both `plugin.json` files and in the README title, packs `skills/` and `agents/` into `skills.tar.gz`, pushes it as an OCI artifact to `quay.io/pminkows/claude-ai-spring-boot:<tag>` and creates a GitHub release. The workflow needs the repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` (a Quay robot account with write access to the repository). Run `.github/scripts/validate.sh` locally to do the checks before tagging.
+Pushing a tag without a prefix, for example `1.4.0`, runs `.github/workflows/publish-skills.yml`. It checks the frontmatter of skills and agents and that the tag equals the version in both `plugin.json` files and in the README title, packs `skills/` and `agents/` into `skills.tar.gz`, pushes it as an OCI artifact to `quay.io/pminkows/claude-ai-spring-boot:<tag>` and creates a GitHub release. The workflow needs the repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` (a Quay robot account with write access to the repository). Run `.github/scripts/validate.sh` locally to do the checks before tagging.
 
 ```bash
 # bump the version in both plugin.json files and in the README title, then
-git tag 1.3.2 && git push origin 1.3.2
+git tag 1.4.0 && git push origin 1.4.0
 ```
 
 The artifact is what the [ai-software-factory](https://github.com/piomin/ai-software-factory) pipelines pull with `oras pull`.

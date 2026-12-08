@@ -14,7 +14,7 @@ Java 21+ language features and how to use them in Spring Boot applications.
 
 ---
 
-## Records (Java 16+)
+## Records (Java 21+)
 
 ### DTOs
 
@@ -64,7 +64,7 @@ public record NotificationProperties(
 
 ---
 
-## Sealed Classes (Java 17+)
+## Sealed Classes (Java 21+)
 
 ### Domain Modeling
 
@@ -207,7 +207,7 @@ public class GlobalExceptionHandler {
 
 ---
 
-## Virtual Threads (Java 21 + Spring Boot 4.x)
+## Virtual Threads (Java 21+ and Spring Boot 4.x)
 
 ```yaml
 # application.yml - enables virtual threads for all request handling
@@ -253,7 +253,7 @@ public class ReportService {
 
 ---
 
-## Text Blocks (Java 15+)
+## Text Blocks (Java 21+)
 
 ```java
 // ✅ JPQL queries
@@ -281,7 +281,7 @@ mockMvc.perform(post("/api/v1/products")
 
 ---
 
-## Sequenced Collections (Java 21)
+## Sequenced Collections (Java 21+)
 
 `SequencedCollection` adds `getFirst()`, `getLast()`, and `reversed()` to ordered collections.
 

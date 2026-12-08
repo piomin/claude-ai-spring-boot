@@ -12,7 +12,7 @@ The rules are in the `conventions` skill (Mandatory Rules, Code Quality Standard
 
 ## Signals
 - Any Lombok annotation (`@Data`, `@Getter`, `@Setter`, `@RequiredArgsConstructor`, `@Slf4j`, `@Builder`, ...)
-- `@Autowired` on a field
+- `@Autowired` anywhere, test classes included (constructor injection; `conventions`)
 - `Page` / `PageImpl` returned from a controller; `@EnableSpringDataWebSupport` on the application class (breaks `@WebMvcTest`)
 - Controller using a repository directly, or a service returning an entity to the web layer (in a `style: cqrs` or `cqrs-event-sourcing` project a controller calls handlers, and that is not a finding)
 

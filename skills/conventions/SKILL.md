@@ -1,18 +1,17 @@
 ---
 name: conventions
 description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
-metadata:
-  version: "1.2.0"
-  domain: backend
-  triggers: Spring Boot, Java, Maven, Spring Framework, REST API, new project, architecture, CQRS, Event Sourcing, JPA, Hibernate, microservices, Flyway, database migration, PostgreSQL, MySQL, OpenAPI, springdoc, Problem Details, Actuator
-  role: guide
-  scope: conventions
-  output-format: code
 ---
 
 # Spring Boot Project Conventions
 
 These conventions apply to ALL code generated or reviewed in the project. Follow them strictly.
+
+## When to Use
+- Generating or reviewing any Spring Boot, Java or Maven code in the project (the rules below always apply)
+- Starting a new project or REST API: the Architecture Decision dialog comes first
+- Building an API for a UI: the OpenAPI contract rules apply
+- Not for how to implement a feature (`spring-boot`, `event-driven`) or what to flag in a review (`code-quality`)
 
 ## Architecture Decision
 
@@ -86,7 +85,7 @@ When the style is `cqrs` or `cqrs-event-sourcing`, load the `event-driven` skill
 ## Mandatory Rules
 
 - **No Lombok** — write explicit constructors, getters, setters; use `LoggerFactory.getLogger()` for loggers
-- **Constructor injection** — no `@Autowired` on fields
+- **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters (JUnit 5 + Spring resolve them)
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
 - **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)
