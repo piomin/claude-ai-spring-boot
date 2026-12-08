@@ -305,6 +305,22 @@ You can also invoke skills and agents directly:
 └── LICENSE
 ```
 
+## Evals
+
+`evals/` holds behavioral tests of the plugin, run with `claude plugin eval`. Each case is a `prompt.md` plus `graders/*.md`; the graders are mechanical (a skill was or was not invoked, a generated file does or does not match a pattern), not model-judged.
+
+| Case | Checks |
+|------|--------|
+| `trigger-endpoint` | A prompt to add a Spring Boot endpoint loads `conventions` or `spring-boot` |
+| `trigger-unrelated` | A Python prompt loads none of the Spring skills |
+| `rules-controller-and-test` | A generated controller and `@WebMvcTest` have no `@Autowired`, no Lombok, no `@MockBean`, constructor injection, `@MockitoBean` |
+
+```bash
+claude plugin eval . --no-publish --ablation with-without --runs 3 --max-cost-usd 5 --allow-tools Write Edit
+```
+
+Each run is a real model call (about 0.15 USD per case and run). `--ablation with-without` repeats every case without the plugin, so the score delta shows what the skills add. The Plugin eval workflow runs the same command manually (needs the `ANTHROPIC_API_KEY` secret). Add a case when a rule is added or a skill misfires.
+
 ## Releases
 
 Pushing a tag without a prefix, for example `1.4.0`, runs `.github/workflows/publish-skills.yml`. It checks the frontmatter of skills and agents and that the tag equals the version in both `plugin.json` files and in the README title, packs `skills/` and `agents/` into `skills.tar.gz`, pushes it as an OCI artifact to `quay.io/pminkows/claude-ai-spring-boot:<tag>` and creates a GitHub release. The workflow needs the repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` (a Quay robot account with write access to the repository). Run `.github/scripts/validate.sh` locally to do the checks before tagging.

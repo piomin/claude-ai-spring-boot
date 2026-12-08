@@ -1,0 +1,43 @@
+# Runs the behavioral evals in evals/ (skill triggering and rules in generated code) with `claude plugin eval`.
+# Manual only: every run calls the model and costs money. Needs the repository secret ANTHROPIC_API_KEY.
+name: Plugin eval
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case
+        default: "3"
+      max_cost_usd:
+        description: Hard cost ceiling in USD
+        default: "5"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run evals
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          claude plugin eval . --trust-plugin --no-publish --ablation with-without \
+            --runs "${{ inputs.runs }}" --max-cost-usd "${{ inputs.max_cost_usd }}" \
+            --threshold 0.8 --allow-tools Write Edit \
+            --json "$RUNNER_TEMP/eval.json" --report "$RUNNER_TEMP/report.html"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin-eval
+          path: |
+            ${{ runner.temp }}/eval.json
+            ${{ runner.temp }}/report.html
