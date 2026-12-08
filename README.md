@@ -319,7 +319,7 @@ You can also invoke skills and agents directly:
 claude plugin eval . --no-publish --ablation with-without --runs 3 --max-cost-usd 5 --allow-tools Write Edit
 ```
 
-Each run is a real model call (about 0.15 USD per case and run). `--ablation with-without` repeats every case without the plugin, so the score delta shows what the skills add. The Plugin eval workflow runs the same command manually (needs the `ANTHROPIC_API_KEY` secret). Add a case when a rule is added or a skill misfires.
+Each run is a real model call: locally it counts against your Claude subscription's usage limit (about 0.15 USD of API-equivalent cost per case and run, as the report shows it). `--ablation with-without` repeats every case without the plugin, so the score delta shows what the skills add. The Plugin eval workflow runs it on pull requests that touch `skills/`, `agents/` or `evals/` (2 runs per case, no baseline) and manually with more runs or `with-without`. It authenticates with the repository secret `CLAUDE_CODE_OAUTH_TOKEN` (create the token with `claude setup-token`); pull requests from forks are skipped. Add a case when a rule is added or a skill misfires.
 
 ## Releases
 
