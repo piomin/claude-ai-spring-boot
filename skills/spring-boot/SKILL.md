@@ -1,18 +1,17 @@
 ---
 name: spring-boot
-description: Spring Boot 4.x development - REST APIs, JPA, Security, Testing, and Cloud-native patterns. Use for building enterprise Java applications with Spring Boot.
-metadata:
-  version: "2.0.0"
-  domain: backend
-  triggers: Spring Boot, Spring Framework, Spring Security, Spring Data JPA, Spring WebFlux, Java REST API, Microservices Java
-  role: specialist
-  scope: implementation
-  output-format: code
+description: Spring Boot 4.x / Java 21+ development reference - REST controllers and Problem Details errors, Spring Data JPA, Spring Security 7, Jackson 3, RestClient, testing slices, Actuator and OpenTelemetry, Spring Cloud, Kubernetes/OpenShift deployment with Skaffold, Spring AI, and the OpenAPI contract for APIs built for a UI. Use when writing, extending or migrating a Spring Boot application (Boot 3 to 4), adding an endpoint, security, configuration, build or deployment setup, or when the user asks how to do something in Spring Boot 4.
 ---
 
 # Spring Boot Skill
 
 Enterprise Spring Boot 4.x development with focus on clean architecture and production-ready code.
+
+## When to Use
+- Writing or extending a Spring Boot 4.x application: endpoints, services, repositories, configuration, security, build and deployment setup
+- Migrating from Spring Boot 3 to 4 (starters, Jackson 3, test annotations, OTLP tracing)
+- Needing a template, a Boot 4 starter name or the right `references/` guide (web, data, security, testing, cloud, ai, ui-contract)
+- Not for: choosing layered CRUD, CQRS or Event Sourcing (`conventions`, `event-driven`), review (`code-quality`), JPA tuning (`jpa-patterns`)
 
 ## Core Workflow
 
@@ -158,8 +157,12 @@ Every error is RFC 9457 Problem Details with field errors in `errors: [{field, c
 ```java
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
-    @Autowired MockMvc mockMvc;
+    private final MockMvc mockMvc;
     @MockitoBean ProductService service;
+
+    ProductControllerTest(MockMvc mockMvc) {
+        this.mockMvc = mockMvc;
+    }
 
     @Test
     void createProduct_validRequest_returns201() throws Exception {
@@ -222,7 +225,7 @@ Load detailed patterns based on context:
 - **Only when the API is built for a UI** (see `conventions`, "REST API Built for a UI"): follow `references/ui-contract.md`
 
 ### MUST NOT DO
-- Field injection (`@Autowired` on fields)
+- `@Autowired` anywhere, including test classes (constructor injection)
 - Skip input validation on endpoints
 - Mix blocking and reactive code
 - Store secrets in application.properties

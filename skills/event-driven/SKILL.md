@@ -1,13 +1,6 @@
 ---
 name: event-driven
 description: CQRS and Event Sourcing for Spring Boot 4.x - command and query handlers, read models updated from domain events, transactional outbox with Apache Kafka or in-process events with Spring Modulith, an append-only PostgreSQL event store with aggregates rebuilt from events, upcasting and rebuildable projections, or Axon Framework, as separate command and query services or a single service. Use when the architecture block in the project's CLAUDE.md or AGENTS.md names the cqrs or cqrs-event-sourcing style, or when the user asks for CQRS, Event Sourcing, an event store, an outbox, projections or read models.
-metadata:
-  version: "1.1.0"
-  domain: backend
-  triggers: CQRS, Event Sourcing, event store, aggregate, command handler, query handler, read model, projection, domain events, upcasting, transactional outbox, Apache Kafka, Spring Modulith, Axon Framework
-  role: specialist
-  scope: implementation
-  output-format: code
 ---
 
 # Event-Driven Skill
@@ -57,6 +50,7 @@ With `style: cqrs-event-sourcing`, steps 3 to 6 follow `references/event-sourcin
 | Event Sourcing | `references/event-sourcing.md` | `style: cqrs-event-sourcing`: event store, events and upcasting, aggregates, handlers, projections with checkpoints, snapshots, personal data, review signals |
 | Axon Framework | `references/axon.md` | `event-store: axon`: version selection, event store question, what Axon replaces, what still applies |
 | Kafka | `references/kafka.md` | `transport: kafka`: outbox, relay, topics, consumers, dead-letter topic; relay from the event store for Event Sourcing |
+| Saga | `references/saga.md` | A process spanning several services or aggregates: choreography or orchestration, compensating actions |
 | Testing | `references/testing.md` | Always: handler, outbox, projection and end-to-end tests; aggregate, event store and upcaster tests for Event Sourcing |
 
 ## Constraints

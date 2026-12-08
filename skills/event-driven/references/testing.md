@@ -91,14 +91,15 @@ Cover for every handler: the event that is written (type and fields), and that a
 @Import(TestcontainersConfig.class)
 class OrderCommandIntegrationTest {
 
-    @Autowired
-    RestTestClient restTestClient;
+    private final RestTestClient restTestClient;
+    private final JdbcClient jdbc;
+    private final KafkaContainer kafka;
 
-    @Autowired
-    JdbcClient jdbc;
-
-    @Autowired
-    KafkaContainer kafka;
+    OrderCommandIntegrationTest(RestTestClient restTestClient, JdbcClient jdbc, KafkaContainer kafka) {
+        this.restTestClient = restTestClient;
+        this.jdbc = jdbc;
+        this.kafka = kafka;
+    }
 
     @Test
     void createOrder_validCommand_publishesOrderCreated() {
@@ -180,20 +181,19 @@ The test publishes the events itself, with the `KafkaTemplate` the service alrea
 @Import(TestcontainersConfig.class)
 class OrderProjectionIntegrationTest {
 
-    @Autowired
-    RestTestClient restTestClient;
+    private final RestTestClient restTestClient;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final JsonMapper jsonMapper;
+    private final OrderViewRepository repository;
+    private final KafkaContainer kafka;
 
-    @Autowired
-    KafkaTemplate<String, String> kafkaTemplate;
-
-    @Autowired
-    JsonMapper jsonMapper;
-
-    @Autowired
-    OrderViewRepository repository;
-
-    @Autowired
-    KafkaContainer kafka;
+    OrderProjectionIntegrationTest(RestTestClient restTestClient, KafkaTemplate<String, String> kafkaTemplate, JsonMapper jsonMapper, OrderViewRepository repository, KafkaContainer kafka) {
+        this.restTestClient = restTestClient;
+        this.kafkaTemplate = kafkaTemplate;
+        this.jsonMapper = jsonMapper;
+        this.repository = repository;
+        this.kafka = kafka;
+    }
 
     @Test
     void duplicateAndOlderEvents_areIgnored() {
@@ -267,11 +267,13 @@ Send a command with `RestTestClient`, wait for the read model, then query it.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class OrderEndToEndTest {
 
-    @Autowired
-    RestTestClient restTestClient;
+    private final RestTestClient restTestClient;
+    private final JdbcClient jdbc;
 
-    @Autowired
-    JdbcClient jdbc;
+    OrderEndToEndTest(RestTestClient restTestClient, JdbcClient jdbc) {
+        this.restTestClient = restTestClient;
+        this.jdbc = jdbc;
+    }
 
     @Test
     void createAndUpdate_readModelFollows() {
@@ -374,14 +376,15 @@ class EventStoreIntegrationTest {
         }
     }
 
-    @Autowired
-    EventStore eventStore;
+    private final EventStore eventStore;
+    private final TransactionTemplate tx;
+    private final JdbcClient jdbc;
 
-    @Autowired
-    TransactionTemplate tx;
-
-    @Autowired
-    JdbcClient jdbc;
+    EventStoreIntegrationTest(EventStore eventStore, TransactionTemplate tx, JdbcClient jdbc) {
+        this.eventStore = eventStore;
+        this.tx = tx;
+        this.jdbc = jdbc;
+    }
 
     @Test
     void appendAndLoad_returnsEventsInOrderWithVersions() {

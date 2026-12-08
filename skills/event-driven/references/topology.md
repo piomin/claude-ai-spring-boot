@@ -56,7 +56,7 @@ A Maven multi-module build. `<name>` is the parent directory name, as for any ar
 <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.2</version> <!-- use the latest Spring Boot 4.x release -->
+    <version>4.2.0</version> <!-- use the latest Spring Boot 4.2.x release -->
     <relativePath/>
 </parent>
 <groupId>pl.piomin.services</groupId>

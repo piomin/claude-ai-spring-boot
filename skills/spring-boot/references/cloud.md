@@ -2,7 +2,7 @@
 
 ## Release Train and Starters
 
-Spring Boot 4.0.x and 4.1.x need the Spring Cloud **2025.1.x** (Oakwood) release train (4.1 from 2025.1.2). Older trains (2025.0.x and below) do not work. Import the BOM; there is no `spring-cloud-starter-parent` any more.
+Spring Boot 4.2.x needs the Spring Cloud **2026.0.x** release train. Boot 4.0.x and 4.1.x need **2025.1.x** (Oakwood; 4.1 from 2025.1.2); older trains (2025.0.x and below) do not work with Boot 4. Import the BOM; there is no `spring-cloud-starter-parent` any more.
 
 ```xml
 <dependencyManagement>
@@ -10,7 +10,7 @@ Spring Boot 4.0.x and 4.1.x need the Spring Cloud **2025.1.x** (Oakwood) release
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-dependencies</artifactId>
-            <version>2025.1.2</version> <!-- use the latest 2025.1.x -->
+            <version>2026.0.0</version> <!-- use the latest 2026.0.x -->
             <type>pom</type>
             <scope>import</scope>
         </dependency>
@@ -24,7 +24,7 @@ Spring Boot 4.0.x and 4.1.x need the Spring Cloud **2025.1.x** (Oakwood) release
 | Gateway on WebFlux (the example below) | `spring-cloud-starter-gateway-server-webflux` |
 | Gateway on Servlet / MVC | `spring-cloud-starter-gateway-server-webmvc` |
 
-Spring Cloud 2025.1 uses Jackson 3 and JSpecify nullability like Boot 4. Gateway properties live under `spring.cloud.gateway.server.webflux.*` (or `...server.webmvc.*`), not directly under `spring.cloud.gateway.*`. The `RouteLocatorBuilder` DSL below is the WebFlux flavor; the MVC flavor defines routes with `RouterFunction<ServerResponse>` and `GatewayRouterFunctions`.
+Spring Cloud 2025.1 and 2026.0 use Jackson 3 and JSpecify nullability like Boot 4. Gateway properties live under `spring.cloud.gateway.server.webflux.*` (or `...server.webmvc.*`), not directly under `spring.cloud.gateway.*`. The `RouteLocatorBuilder` DSL below is the WebFlux flavor; the MVC flavor defines routes with `RouterFunction<ServerResponse>` and `GatewayRouterFunctions`.
 
 ## Spring Cloud Config Server
 
@@ -302,9 +302,9 @@ logging:
 - `management.tracing.sampling.probability` still applies; the default samples only 10% of requests.
 - `management.opentelemetry.tracing.sampler` picks the OpenTelemetry sampler (default `parent-based-trace-id-ratio`).
 
-### Zipkin Exporter (Deprecated)
+### Zipkin Exporter (Removed in 4.2)
 
-The OpenTelemetry-to-Zipkin auto-configuration is deprecated and is removed in Spring Boot 4.2. Prefer OTLP (Zipkin and Jaeger accept it). If Zipkin is required, use Brave:
+The OpenTelemetry-to-Zipkin auto-configuration was deprecated and is removed in Spring Boot 4.2. Prefer OTLP (Zipkin and Jaeger accept it). If Zipkin is required, use Brave:
 
 ```xml
 <dependency>
@@ -823,7 +823,7 @@ public class ClientConfig {
 <parent>
     <groupId>org.springframework.boot</groupId>
     <artifactId>spring-boot-starter-parent</artifactId>
-    <version>4.1.1</version> <!-- use the latest Spring Boot 4.x release -->
+    <version>4.2.0</version> <!-- use the latest Spring Boot 4.2.x release -->
 </parent>
 
 <plugin>

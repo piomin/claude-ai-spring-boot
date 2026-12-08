@@ -1,6 +1,6 @@
 ---
 name: devops-engineer
-description: "Use this agent when building or optimizing infrastructure automation, CI/CD pipelines, containerization strategies, and deployment workflows to accelerate software delivery while maintaining reliability and security."
+description: "Use this agent to set up or fix CI/CD and local deployment tooling for a Spring Boot 4.x / Java 21+ project: a CircleCI pipeline (default) or the project's existing GitHub Actions/GitLab one, running `./mvnw verify`, Paketo buildpack or multi-stage Docker images, Docker Compose for dependencies, and Skaffold + Kustomize overlays for Kubernetes and OpenShift. For Dockerfile-only tuning use docker-expert, for cluster manifests and troubleshooting use kubernetes-specialist."
 mode: subagent
 ---
 

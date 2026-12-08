@@ -1,6 +1,6 @@
 # AI - Spring AI 2.x
 
-Spring AI 2.0.x supports Spring Boot 4.0.x and 4.1.x. Use it only when the app calls an LLM, an embedding model or a vector store. Check the version-specific details below against the [Spring AI reference](https://docs.spring.io/spring-ai/reference/) before relying on them: the API moves fast and 1.x snippets from blogs often no longer compile.
+Spring AI 2.0.x supports Spring Boot 4.0.x and 4.1.x; for Boot 4.2 use the Spring AI release whose compatibility list includes it (check the reference below, 2.1.x is the candidate). Use it only when the app calls an LLM, an embedding model or a vector store. Check the version-specific details below against the [Spring AI reference](https://docs.spring.io/spring-ai/reference/) before relying on them: the API moves fast and 1.x snippets from blogs often no longer compile.
 
 ## Dependencies
 

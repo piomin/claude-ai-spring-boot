@@ -424,7 +424,7 @@ ProblemDetail handleDomainRule(DomainRuleException ex) {
 - **A version conflict is 409** in two places, both as `OptimisticLockingFailureException`: the client's `version` is not the stream's current version, or a concurrent command appended first and the unique constraint rejected this one. This replaces `@Version`.
 - Every command except the one that creates the aggregate carries the `version` from the last `CommandResult` or query response.
 - `metadata` names at least the command. Add the user name and a trace or request id when the application has them.
-- A handler appends to one stream. A process that spans aggregates is a saga (`design-patterns` skill), not one transaction over two streams.
+- A handler appends to one stream. A process that spans aggregates is a saga (`references/saga.md`), not one transaction over two streams.
 
 ### Command Endpoints
 

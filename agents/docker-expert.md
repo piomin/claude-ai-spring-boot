@@ -1,6 +1,6 @@
 ---
 name: docker-expert
-description: "Use this agent when you need to build, optimize, or secure Docker container images and orchestration for production environments."
+description: "Use this agent to write, shrink or harden the container image of a Spring Boot 4.x / Java 21+ application: multi-stage Dockerfile on eclipse-temurin with cache-friendly layer ordering, Paketo buildpacks or GraalVM native images, non-root user, HEALTHCHECK on /actuator/health, container JVM memory flags (MaxRAMPercentage), and image vulnerability scanning (Docker Scout, Trivy). For pipelines use devops-engineer, for cluster deployment use kubernetes-specialist."
 mode: subagent
 ---
 
