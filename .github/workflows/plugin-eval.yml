@@ -1,0 +1,55 @@
+# Runs the behavioral evals in evals/ (skill triggering and rules in generated code) with `claude plugin eval`.
+# Authenticates with a Claude subscription token (CLAUDE_CODE_OAUTH_TOKEN, from `claude setup-token`), so runs count
+# against the subscription's usage limit instead of API billing. Secrets are not available to pull requests from forks,
+# so those are skipped.
+name: Plugin eval
+
+on:
+  pull_request:
+    paths:
+      - skills/**
+      - agents/**
+      - evals/**
+      - .github/workflows/plugin-eval.yml
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case
+        default: "3"
+      ablation:
+        description: none, or with-without to also run every case without the plugin
+        default: none
+
+jobs:
+  eval:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Run evals
+        env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          RUNS: ${{ inputs.runs || '2' }}
+          ABLATION: ${{ inputs.ablation || 'none' }}
+        run: |
+          test -n "$CLAUDE_CODE_OAUTH_TOKEN" || { echo "::error::Secret CLAUDE_CODE_OAUTH_TOKEN is not set (create it with: claude setup-token)"; exit 1; }
+          claude plugin eval . --trust-plugin --no-publish --ablation "$ABLATION" --runs "$RUNS" \
+            --threshold 0.8 --allow-tools Write Edit \
+            --json "$RUNNER_TEMP/eval.json" --report "$RUNNER_TEMP/report.html"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plugin-eval
+          path: |
+            ${{ runner.temp }}/eval.json
+            ${{ runner.temp }}/report.html

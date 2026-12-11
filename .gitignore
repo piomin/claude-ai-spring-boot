@@ -40,3 +40,6 @@ build/
 
 ### Claude Code ###
 .claude/
+
+### Plugin evals ###
+evals/results/
