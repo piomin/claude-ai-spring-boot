@@ -10,14 +10,15 @@ Enterprise Spring Boot 4.x development with focus on clean architecture and prod
 ## When to Use
 - Writing or extending a Spring Boot 4.x application: endpoints, services, repositories, configuration, security, build and deployment setup
 - Migrating from Spring Boot 3 to 4 (starters, Jackson 3, test annotations, OTLP tracing)
-- Needing a template, a Boot 4 starter name or the right `references/` guide (web, data, security, testing, cloud, ai, ui-contract)
-- Not for: choosing layered CRUD, CQRS or Event Sourcing (`conventions`, `event-driven`), review (`code-quality`), JPA tuning (`jpa-patterns`)
+- Needing a template, a Boot 4 starter name or the right `references/` guide (web, data, security, testing, cloud, ai, ui-contract, architecture)
+- Working in a `style: hexagonal` project (`references/architecture.md`)
+- Not for: choosing layered CRUD, hexagonal, CQRS or Event Sourcing (`conventions`, `event-driven`), review (`code-quality`), JPA tuning (`jpa-patterns`)
 
 ## Core Workflow
 
 1. **Analyze** - Understand requirements, identify service boundaries, APIs, data models
 2. **Design** - Find or ask for the architecture decision (`conventions` skill, "Architecture Decision"), plan the architecture, confirm the design before coding
-3. **Implement** - Build with constructor injection and layered architecture (`style: cqrs` or `cqrs-event-sourcing`: the `event-driven` skill instead of the layering below); for a relational database, write Flyway migrations alongside entities (`ddl-auto: validate`)
+3. **Implement** - Build with constructor injection and layered architecture (`style: cqrs` or `cqrs-event-sourcing`: the `event-driven` skill instead of the layering below; `style: hexagonal`: `references/architecture.md`); for a relational database, write Flyway migrations alongside entities (`ddl-auto: validate`)
 4. **Secure** - Add Spring Security, OAuth2, method security; verify tests pass
 5. **Test** - Write unit, integration tests; run `./mvnw clean verify` and confirm all pass, with integration tests running (not skipped)
 6. **Deploy** - Configure health checks via Actuator; validate `/actuator/health` returns UP and `/actuator/info` shows `build.version`
@@ -208,6 +209,7 @@ Load detailed patterns based on context:
 | Cloud/Config | `references/cloud.md` | Config server, discovery, retry/concurrency limit, virtual threads, HTTP interfaces, GraalVM native, OTLP tracing |
 | AI | `references/ai.md` | Only when the app calls an LLM: Spring AI 2.x `ChatClient`, structured output, tool calling, RAG, chat memory, MCP server, testing, 1.x to 2.0 renames |
 | Testing | `references/testing.md` | Unit, integration, slice tests, Testcontainers @ServiceConnection |
+| Hexagonal (DDD / Clean Architecture) | `references/architecture.md` | Only when `style: hexagonal`: packages, dependency rules, ports and adapters, separate JPA entity, tests per layer, ArchUnit |
 
 ## Constraints
 
@@ -244,7 +246,7 @@ Load detailed patterns based on context:
 
 ## Architecture Patterns
 
-Structure and layering below are for layered CRUD, the default style. A project whose `CLAUDE.md` / `AGENTS.md` says `style: cqrs` or `style: cqrs-event-sourcing` follows the `event-driven` skill, `references/topology.md`, instead.
+Structure and layering below are for layered CRUD, the default style. A project whose `CLAUDE.md` / `AGENTS.md` says `style: cqrs` or `style: cqrs-event-sourcing` follows the `event-driven` skill, `references/topology.md`, instead; one with `style: hexagonal` follows `references/architecture.md`.
 
 **Project Structure:**
 ```

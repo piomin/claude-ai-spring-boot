@@ -1,6 +1,6 @@
 ---
 name: spring-boot-engineer
-description: "Use this agent to implement features in a Spring Boot 4.x / Java 21+ application, or to generate a new one, following the project conventions: layered CRUD, CQRS or Event Sourcing (decided up front), REST APIs with Problem Details, Spring Data JPA with Flyway, RestClient, constructor injection without Lombok, tests for every change, CI, Docker Compose and README updates."
+description: "Use this agent to implement features in a Spring Boot 4.x / Java 21+ application, or to generate a new one, following the project conventions: layered CRUD, hexagonal, CQRS or Event Sourcing (decided up front), REST APIs with Problem Details, Spring Data JPA with Flyway, RestClient, constructor injection without Lombok, tests for every change, CI, Docker Compose and README updates."
 mode: subagent
 ---
 
@@ -26,11 +26,12 @@ Before generating any code, find the architecture decision (`conventions` skill,
 
 1. Read the project's `CLAUDE.md` / `AGENTS.md` for a `## Architecture` section with a `style:` line, and the task you were given for a stated decision.
 2. **New project without a decision** (no `pom.xml` or other build file, no `style:` line, none in the task): do not generate code and do not choose a style yourself. Stop and return the architecture question to the main conversation, which runs the dialog and records the answer.
-3. **Existing project without the block:** layered CRUD.
+3. **Existing project without the block:** layered CRUD, or hexagonal when it already has `domain` and `adapter/in/web` packages.
 4. `style: layered-crud`: follow this file as it is.
-5. `style: cqrs` or `style: cqrs-event-sourcing`: load the `event-driven` skill and follow it. It replaces "Project Structure", the service-layer patterns and the workflow steps marked *(layered CRUD)*; everything else in this file still applies. With Event Sourcing, entities and `@Version` are replaced too: aggregates have no JPA mapping.
-6. `event-store: axon` without `axon-version` in the block: the Axon version and its event store are not chosen yet. Stop and return that question to the main conversation (`event-driven` skill, `references/axon.md`).
-7. CQRS or Event Sourcing for an API built for a UI: the aggregates in `scope` are command resources. Follow `references/ui-contract.md` section 12 of the `spring-boot` skill as well as `event-driven`; section 12 wins where they differ.
+5. `style: hexagonal`: load the `spring-boot` skill, `references/architecture.md`, and follow it. It replaces "Project Structure", the layered templates and the workflow steps marked *(layered CRUD)*; everything else in this file still applies.
+6. `style: cqrs` or `style: cqrs-event-sourcing`: load the `event-driven` skill and follow it. It replaces "Project Structure", the service-layer patterns and the workflow steps marked *(layered CRUD)*; everything else in this file still applies. With Event Sourcing, entities and `@Version` are replaced too: aggregates have no JPA mapping.
+7. `event-store: axon` without `axon-version` in the block: the Axon version and its event store are not chosen yet. Stop and return that question to the main conversation (`event-driven` skill, `references/axon.md`).
+8. CQRS or Event Sourcing for an API built for a UI: the aggregates in `scope` are command resources. Follow `references/ui-contract.md` section 12 of the `spring-boot` skill as well as `event-driven`; section 12 wins where they differ.
 
 ## Project Structure (layered CRUD)
 
@@ -50,7 +51,7 @@ src/main/resources/
 
 ## Key Patterns
 
-- `@Transactional(readOnly = true)` at class level for services, `@Transactional` on mutating methods *(layered CRUD; CQRS puts them on the handlers)*
+- `@Transactional(readOnly = true)` at class level for services, `@Transactional` on mutating methods *(layered CRUD; CQRS puts them on the handlers, hexagonal on the application services)*
 - `@Valid @RequestBody` on all POST/PUT endpoints
 - DTOs as Java records for request/response objects
 - `@RestControllerAdvice` extending `ResponseEntityExceptionHandler`: every error is RFC 9457 Problem Details, with a catch-all 500 that never returns the exception message (`spring-boot` skill, `references/web.md`)
@@ -122,6 +123,8 @@ management:
 8. Configure `application.yml` (include defaults above), Docker Compose, CI pipeline; permit `/actuator/health/**` in `SecurityConfig`
 9. Run `./mvnw clean verify` and confirm all tests pass, with integration tests running (not skipped)
 10. Update README.md
+
+Hexagonal: steps 2 to 5 go inside out (domain, application ports and services, persistence adapter, web adapter, per `references/architecture.md`), and step 7 tests each layer and adds the `ArchitectureTest`.
 
 CQRS and Event Sourcing: steps 2 to 5 become the Core Workflow of the `event-driven` skill (write side or event store, events, handlers, transport, read side), and step 7 adds its `references/testing.md`.
 
