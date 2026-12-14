@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
+description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
 ---
 
 # Spring Boot Project Conventions
@@ -22,7 +22,7 @@ Decide the architecture style before generating any code. The decision is record
 | New project: no build file (`pom.xml`, `build.gradle*`) and no architecture block | **Ask**, even when the prompt does not mention architecture |
 | The prompt already states a choice | Skip that question, confirm the choice in one line, ask the remaining ones |
 | The architecture block exists | Never ask again; follow it |
-| Existing project without the block | Layered CRUD; ask only when the user requests CQRS or Event Sourcing |
+| Existing project without the block | Layered CRUD, or hexagonal when it already has `domain` and `adapter/in/web` packages; ask only when the user requests CQRS or Event Sourcing |
 
 The architecture block is a `## Architecture` section that has a `style:` line. A `## Architecture` heading without `style:` is a description, not a decision.
 
@@ -30,19 +30,20 @@ The architecture block is a `## Architecture` section that has a `style:` line. 
 
 | # | Question | Options (default first) | Asked when |
 |---|----------|-------------------------|------------|
-| 1 | Architecture style | Layered CRUD / CQRS / CQRS + Event Sourcing | always |
-| 2 | Scope | Which aggregates or bounded contexts | style is not CRUD |
-| 3 | Topology | Separate command and query services / Single service | style is not CRUD |
+| 1 | Architecture style | Layered CRUD / Hexagonal / CQRS / CQRS + Event Sourcing | always |
+| 2 | Scope | Which aggregates or bounded contexts | style is CQRS or Event Sourcing |
+| 3 | Topology | Separate command and query services / Single service | style is CQRS or Event Sourcing |
 | 4 | Event transport | Apache Kafka / In-process events (Spring Modulith) | style is CQRS and topology is single service; separate services always use Kafka, and an event-sourced single service reads its event store directly |
-| 5 | Read model store | PostgreSQL / another store named by the user | style is not CRUD |
+| 5 | Read model store | PostgreSQL / another store named by the user | style is CQRS or Event Sourcing |
 | 6 | Event store | PostgreSQL append-only table / Axon Framework | style is Event Sourcing |
 
-With question 1, state the cost in two lines:
+With question 1, state the cost, one line per style:
 
+> Hexagonal: more code: ports, a separate JPA entity and hand-written mappers.
 > CQRS: a query right after a command may still return the old state (eventual consistency), and there is more code: commands, queries, handlers, events and projections.
 > Event Sourcing adds event versioning: a published event is never changed, so every change to it needs a new version.
 
-If the user picks layered CRUD, ask nothing else.
+If the user picks layered CRUD or hexagonal, ask nothing else.
 
 **CQRS or Event Sourcing for an API built for a UI** (see "REST API Built for a UI"): supported. The aggregates in `scope` become command resources of the UI contract: actions instead of `PUT` and `DELETE`, `allowedActions` in the read model, and a gateway in front of separate services (`spring-boot` skill, `references/ui-contract.md` section 12). Say this with the cost of question 1. The UI must support command resources (crud-ui-blueprint's `docs/API-CONTRACT.md` section 11).
 
@@ -60,27 +61,29 @@ If the user picks layered CRUD, ask nothing else.
 
 | Key | Values |
 |-----|--------|
-| `style` | `layered-crud`, `cqrs`, `cqrs-event-sourcing` |
+| `style` | `layered-crud`, `hexagonal`, `cqrs`, `cqrs-event-sourcing` |
 | `scope` | aggregate or bounded context names |
 | `topology` | `separate-services`, `single-service` |
 | `transport` | `kafka`, `in-process` (always `in-process` for an event-sourced single service) |
 | `read-store` | `postgresql`, or the store the user named |
 | `event-store` | Event Sourcing only: `postgresql`, `axon` (then also `axon-version`, `axon-event-store`: `axon-server` or `postgresql`, and with `postgresql` the `axon-storage-engine` and its licence) |
 
-Layered CRUD is recorded as the single line `style: layered-crud`, so a subagent or a later session does not ask again. Record a decision only after the dialog ran: an existing project without the block is layered CRUD as it is, and gets no block added.
+Layered CRUD is recorded as the single line `style: layered-crud` and hexagonal as the single line `style: hexagonal`, so a subagent or a later session does not ask again. Record a decision only after the dialog ran: an existing project without the block stays layered CRUD or hexagonal as it is, and gets no block added.
 
 **What each style replaces.** Every rule in this skill applies to every style, except:
 
-| Rule | Layered CRUD | CQRS | CQRS + Event Sourcing |
-|------|--------------|------|-----------------------|
-| Layering and packages | Controller → Service → Repository (`spring-boot` skill, Architecture Patterns) | Controller → handler → repository, in `command`, `query`, `domain`, `projection` packages | as CQRS; handlers use the event store, not a repository |
-| `@Transactional(readOnly = true)` at service class level | applies | `@Transactional` on command handlers, `@Transactional(readOnly = true)` on query handlers | as CQRS |
-| Request records | `<Resource>CreateRequest`, `<Resource>UpdateRequest` | command records (`Create<Resource>Command`, ...) | command records named after what the user does (`PayOrderCommand`) |
-| What a write returns | the record (`<Resource>Response`) | `CommandResult` with the id and the new `version`; only queries return `<Resource>Response` | as CQRS; 201 for a new aggregate, 202 for every other command |
-| JPA entities with `@Version`, 409 on a lost update | applies | applies on the write side | no JPA on the write side; a version conflict on append to the event store is the 409 |
-| Identity columns for ids | every table | write side only; a read-model table takes its id from the events | none; an aggregate id is a `UUID` created by the application |
+| Rule | Layered CRUD | Hexagonal | CQRS | CQRS + Event Sourcing |
+|------|--------------|-----------|------|-----------------------|
+| Layering and packages | Controller → Service → Repository (`spring-boot` skill, Architecture Patterns) | Controller → use case → repository port ← persistence adapter, in `domain`, `application`, `infrastructure`, `adapter/in/web` packages | Controller → handler → repository, in `command`, `query`, `domain`, `projection` packages | as CQRS; handlers use the event store, not a repository |
+| `@Transactional(readOnly = true)` at service class level | applies | `readOnly = true` on application services, `@Transactional` on mutating methods; never on domain, controllers or persistence adapters | `@Transactional` on command handlers, `@Transactional(readOnly = true)` on query handlers | as CQRS |
+| Request records | `<Resource>CreateRequest`, `<Resource>UpdateRequest` | `<Resource>CreateRequest`, `<Resource>UpdateRequest` in `adapter/in/web`, mapped to command records | command records (`Create<Resource>Command`, ...) | command records named after what the user does (`PayOrderCommand`) |
+| What a write returns | the record (`<Resource>Response`) | the record (`<Resource>Response`), built in the web adapter | `CommandResult` with the id and the new `version`; only queries return `<Resource>Response` | as CQRS; 201 for a new aggregate, 202 for every other command |
+| JPA entities with `@Version`, 409 on a lost update | applies | `@Version` on a separate `<X>JpaEntity`, the domain object carries a plain `version`; 409 | applies on the write side | no JPA on the write side; a version conflict on append to the event store is the 409 |
+| Identity columns for ids | every table | every table; the id is generated on `<X>JpaEntity` and copied to the domain object | write side only; a read-model table takes its id from the events | none; an aggregate id is a `UUID` created by the application |
 
 When the style is `cqrs` or `cqrs-event-sourcing`, load the `event-driven` skill and follow it. It holds the topology, the CQRS and Event Sourcing rules, Axon, Kafka and testing.
+
+When the style is `hexagonal`, load the `spring-boot` skill, `references/architecture.md`, and follow it. Hexagonal combined with CQRS or Event Sourcing is not supported.
 
 ## Mandatory Rules
 

@@ -593,6 +593,10 @@ public class TestDataFactory {
 }
 ```
 
+## Architecture Tests (ArchUnit)
+
+With `style: hexagonal`, an `ArchitectureTest` enforces the layer boundaries. Dependency rules and the tests per layer: `architecture.md`.
+
 ## Quick Reference
 
 | Annotation | Purpose |
