@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
+description: Spring Boot project conventions and mandatory rules. Load it before writing, editing or reviewing any Java or Kotlin code, test or build file in a Spring Boot, Java or Maven project (controllers, services, repositories, entities, tests, pom.xml), even for a single class, because generated code must follow these rules; and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
 ---
 
 # Spring Boot Project Conventions
@@ -88,7 +88,8 @@ When the style is `hexagonal`, load the `spring-boot` skill, `references/archite
 ## Mandatory Rules
 
 - **No Lombok** — write explicit constructors, getters, setters; use `LoggerFactory.getLogger()` for loggers
-- **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters (JUnit 5 + Spring resolve them)
+- **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters
+- **Test constructor autowiring** — Spring resolves a test class's constructor parameters only when told to. Every project with tests has `src/test/resources/junit-platform.properties` containing `spring.test.constructor.autowire.mode=all`, created with the first test (add the line if the file already exists). When a change may not add that file, put `@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)` (`org.springframework.test.context`) on the test class instead. Without either, JUnit fails with `ParameterResolutionException: No ParameterResolver registered for parameter`; the fix is the setting, never `@Autowired`
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
 - **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)
