@@ -1,6 +1,6 @@
 ---
 name: spring-boot
-description: Spring Boot 4.x / Java 21+ development reference - REST controllers and Problem Details errors, Spring Data JPA, Spring Security 7, Jackson 3, RestClient, testing slices, Actuator and OpenTelemetry, Spring Cloud, Kubernetes/OpenShift deployment with Skaffold, Spring AI, and the OpenAPI contract for APIs built for a UI. Use when writing, extending or migrating a Spring Boot application (Boot 3 to 4), adding an endpoint, security, configuration, build or deployment setup, or when the user asks how to do something in Spring Boot 4.
+description: Spring Boot 4.x / Java 21+ development reference - REST controllers and Problem Details errors, Spring Data JPA, Spring Security 7, Jackson 3, RestClient, testing slices, Actuator and OpenTelemetry, SBOM generation (CycloneDX, SPDX) and the `sbom` endpoint, Spring Cloud, Kubernetes/OpenShift deployment with Skaffold, Spring AI, and the OpenAPI contract for APIs built for a UI. Use when writing, extending or migrating a Spring Boot application (Boot 3 to 4), adding an endpoint, security, configuration, build or deployment setup, or when the user asks how to do something in Spring Boot 4.
 ---
 
 # Spring Boot Skill
@@ -208,6 +208,7 @@ Load detailed patterns based on context:
 | Security | `references/security.md` | Spring Security 7, OAuth2, JWT, auth |
 | Cloud/Config | `references/cloud.md` | Config server, discovery, retry/concurrency limit, virtual threads, HTTP interfaces, GraalVM native, OTLP tracing |
 | AI | `references/ai.md` | Only when the app calls an LLM: Spring AI 2.x `ChatClient`, structured output, tool calling, RAG, chat memory, MCP server, testing, 1.x to 2.0 renames |
+| Supply chain | `references/supply-chain.md` | Every new project and every `pom.xml` change: CycloneDX SBOM in the jar (`cyclonedx-maven-plugin`), multi-module, opt-in SPDX, the secured `sbom` Actuator endpoint, SBOM test, CI artifact and scan, image SBOMs |
 | Testing | `references/testing.md` | Unit, integration, slice tests, Testcontainers @ServiceConnection |
 | Hexagonal (DDD / Clean Architecture) | `references/architecture.md` | Only when `style: hexagonal`: packages, dependency rules, ports and adapters, separate JPA entity, tests per layer, ArchUnit |
 
@@ -224,6 +225,7 @@ Load detailed patterns based on context:
 - Flyway migrations + `ddl-auto: validate` when persisting to a relational database (skip Flyway otherwise)
 - Errors as Problem Details; list endpoints return `PagedModel`
 - Permit `/actuator/health/**` so the liveness and readiness probes work behind security
+- Generate a CycloneDX SBOM in the jar and expose it through the `sbom` endpoint behind a token (`references/supply-chain.md`)
 - **Only when the API is built for a UI** (see `conventions`, "REST API Built for a UI"): follow `references/ui-contract.md`
 
 ### MUST NOT DO
@@ -237,6 +239,7 @@ Load detailed patterns based on context:
 - Return `Page`/`PageImpl` from a controller, or put `@EnableSpringDataWebSupport` on the application class (`@WebMvcTest` registers it twice)
 - Put `@ApiResponse` on controller methods (springdoc 3 then drops the success response; use an `OpenApiCustomizer`)
 - Return an exception's message from the catch-all handler
+- Permit `/actuator/sbom` or `/actuator/**` without a token, or proxy it from a UI's nginx
 
 ### Spring Boot 4 / Spring Data 4 Notes
 - `PropertyReferenceException` and `TypeInformation` moved to `org.springframework.data.core`

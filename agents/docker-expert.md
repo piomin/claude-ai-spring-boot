@@ -1,6 +1,6 @@
 ---
 name: docker-expert
-description: "Use this agent to write, shrink or harden the container image of a Spring Boot 4.x / Java 21+ application: multi-stage Dockerfile on eclipse-temurin with cache-friendly layer ordering, Paketo buildpacks or GraalVM native images, non-root user, HEALTHCHECK on /actuator/health, container JVM memory flags (MaxRAMPercentage), and image vulnerability scanning (Docker Scout, Trivy). For pipelines use devops-engineer, for cluster deployment use kubernetes-specialist."
+description: "Use this agent to write, shrink or harden the container image of a Spring Boot 4.x / Java 21+ application: multi-stage Dockerfile on eclipse-temurin with cache-friendly layer ordering, Paketo buildpacks or GraalVM native images, non-root user, HEALTHCHECK on /actuator/health, container JVM memory flags (MaxRAMPercentage), image SBOMs (Paketo, Syft) and image vulnerability scanning (Docker Scout, Trivy). For pipelines use devops-engineer, for cluster deployment use kubernetes-specialist."
 mode: subagent
 ---
 
@@ -76,8 +76,15 @@ Spring Boot Maven plugin builds OCI images using Paketo Buildpacks - no Dockerfi
 
 Use Dockerfile only when you need full control over the image build process. Prefer Paketo for standard Spring Boot applications.
 
+## SBOMs in Images
+
+- The application SBOM (`META-INF/sbom/application.cdx.json`, from `cyclonedx-maven-plugin`) is a classpath resource of the jar: it stays in every image, Paketo, layered (`java -Djarmode=tools -jar app.jar extract --layers`) or `java -jar`, and `/actuator/sbom/application` keeps working. Never strip `META-INF/sbom` from a custom layer layout.
+- Paketo images also carry SBOMs of their layers in CycloneDX, SPDX and Syft JSON: `pack sbom download <image> --output-dir sbom`.
+- A Dockerfile image has no image SBOM: create one from the built image with `syft <image> -o cyclonedx-json=image.cdx.json` when the OS packages must be covered.
+- Rules: `spring-boot` skill, `references/supply-chain.md`.
+
 ## Security
-- Scan images with `docker scout` or Trivy
+- Scan images with `docker scout` or Trivy; scan the SBOM instead of the image when only the SBOM is at hand (`trivy sbom <file>`)
 - Pin base image versions (digest or specific tag, not `latest`)
 - No secrets in Dockerfile - use build args or runtime env vars
 - Read-only root filesystem where possible

@@ -124,7 +124,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info,metrics,prometheus
+        include: health,info,metrics,prometheus,sbom   # sbom needs a token, never public
   endpoint:
     health:
       probes:
@@ -239,5 +239,6 @@ Check the target before giving deployment steps (`kubectl config current-context
 - `runAsNonRoot: true`, `runAsUser: 1000`
 - Read-only root filesystem where possible
 - `drop: ["ALL"]` capabilities
+- A separate management port (`management.server.port`) that serves `/actuator/sbom` without Spring Security is never a Service port, Route or Ingress target
 - Dedicated `ServiceAccount` with minimal RBAC permissions
 - Use `External Secrets Operator` or `Sealed Secrets` for secret management in Git

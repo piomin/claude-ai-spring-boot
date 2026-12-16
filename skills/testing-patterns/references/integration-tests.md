@@ -99,6 +99,8 @@ class ProductIntegrationTest {
             .expectBody().jsonPath("$.build.version").isEqualTo(buildProperties.getVersion());
         restTestClient.get().uri("/actuator/env").exchange()
             .expectStatus().isUnauthorized();
+        restTestClient.get().uri("/actuator/sbom").exchange()   // lists every dependency: never public
+            .expectStatus().isUnauthorized();
     }
 }
 ```
@@ -108,7 +110,7 @@ What the integration tests cover besides CRUD (the last two only when the API is
 - **Referenced delete:** deleting a record that is still referenced returns 409, and the row is still there.
 - **Stale version:** two updates with the same `version`; the second returns 409.
 - **Contract export:** the test that writes `contract/openapi.json` (`spring-boot` skill, `references/ui-contract.md`).
-- **Status endpoints:** `health` and `info` answer without a token, everything else under `/actuator` does not.
+- **Status endpoints:** `health` and `info` answer without a token, everything else under `/actuator` does not, `sbom` included. The SBOM itself has its own test, `SbomTest` (`spring-boot` skill, `references/supply-chain.md`).
 
 Run them with `./mvnw clean verify`. With `@Testcontainers(disabledWithoutDocker = true)` they are skipped silently when Docker is not available, so check the test report shows them as run, not skipped. With Podman instead of Docker:
 

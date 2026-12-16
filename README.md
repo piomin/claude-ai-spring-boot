@@ -101,7 +101,7 @@ Reusable knowledge that Claude loads contextually:
 | Skill | What it teaches |
 |-------|-----------------|
 | `conventions` | The architecture decision for a new project (dialog, `## Architecture` block) and the mandatory project rules: No Lombok, constructor injection, RestClient, testing standards, conditional Flyway for relational databases, Problem Details, conditional OpenAPI contract rules for APIs built for a UI |
-| `spring-boot` | Core Spring Boot development with 8 reference guides (web incl. Problem Details and paging, OpenAPI with springdoc 3, data incl. Flyway migrations, security, cloud, Spring AI 2.x, testing, hexagonal architecture) |
+| `spring-boot` | Core Spring Boot development with 9 reference guides (web incl. Problem Details and paging, OpenAPI with springdoc 3, data incl. Flyway migrations, security, cloud, Spring AI 2.x, testing, hexagonal architecture, supply chain with SBOMs) |
 | `code-quality` | Review checklist loaded on demand from 6 references (correctness, security, performance, Spring signals, REST semantics, code smells); points to `conventions` and other skills for project rules instead of repeating them |
 | `event-driven` | CQRS and Event Sourcing with 6 reference guides: topology (separate command and query services, or a single service), CQRS (commands, queries, events, projections), Event Sourcing (PostgreSQL event store, aggregates rebuilt from events, upcasting, projections with checkpoints), Axon Framework, Kafka (transactional outbox, relay, consumers) or in-process events with Spring Modulith, testing |
 | `review-triage` | How to answer review feedback (PR comments, reviews, bot findings) without implementing everything: verify each remark against the code, accept, partly accept, reject or defer it with a one-line reason, and report point by point |
@@ -125,6 +125,7 @@ The plugin enforces these rules via the `conventions` skill:
 - **OpenAPI contract rules**, only when the API is built for a UI (see below)
 - **Flyway** owns the schema (`ddl-auto: validate`) when the API persists to a Flyway-supported relational database; skipped for APIs without persistence, NoSQL-only APIs, or projects already using Liquibase
 - **Maven** with `pl.piomin.services` group ID
+- **SBOM** — every jar carries a CycloneDX SBOM, served by the `sbom` Actuator endpoint behind a token and published by CI (see below)
 - **CI pipeline** — auto-detected from existing project config
 - **Docker Compose** for local dependencies
 
@@ -142,6 +143,26 @@ The `cloud.md` reference covers:
 - Skaffold with kustomize overlays (local, Kubernetes, OpenShift): no cluster, host, registry, namespace or secret in git
 - Probes and a PVC for PostgreSQL and Keycloak deployed next to the API; Docker Compose healthchecks that work with Podman
 - Demo data seeded by a Flyway callback into an empty database (`data.md`)
+
+### Supply Chain (SBOM)
+
+Every generated application ships a Software Bill of Materials, following the `supply-chain.md` reference:
+
+- **CycloneDX in the jar.** `cyclonedx-maven-plugin` is declared without a version: `spring-boot-starter-parent` configures it to write `META-INF/sbom/application.cdx.json` (CycloneDX 1.6, with `purl`, version, hashes and licence for every runtime dependency) before packaging. In a multi-module build (CQRS with separate services), each service gets its own SBOM. `java -Djarmode=tools -jar app.jar sbom` prints it.
+- **Actuator.** `/actuator/sbom` lists the SBOMs and `/actuator/sbom/application` serves the document. It is never public: it needs a token, or, without Spring Security, a management port that no Service or Route publishes. An integration test asserts the 401, and `SbomTest` checks the SBOM is generated.
+- **CI** publishes the SBOM as a build artifact. A failing vulnerability scan of it is added only on request.
+- **SPDX** 2.3 JSON is an opt-in Maven profile (`./mvnw -Pspdx package`), served as `/actuator/sbom/spdx`.
+- **Images.** The application SBOM stays in the jar in any image; Paketo images also carry SBOMs of their layers (`pack sbom download <image>`).
+
+Feed the SBOM to a scanner:
+
+```bash
+trivy sbom target/classes/META-INF/sbom/application.cdx.json        # Trivy
+grype sbom:target/classes/META-INF/sbom/application.cdx.json        # Grype
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/actuator/sbom/application -o app.cdx.json   # from a running app
+```
+
+OWASP Dependency-Track takes the same file through its upload API or UI as a project BOM.
 
 ## Usage
 
@@ -295,6 +316,7 @@ You can also invoke skills and agents directly:
 │   │       ├── data.md
 │   │       ├── ui-contract.md
 │   │       ├── security.md
+│   │       ├── supply-chain.md
 │   │       ├── testing.md
 │   │       └── web.md
 │   └── testing-patterns/
@@ -316,6 +338,7 @@ You can also invoke skills and agents directly:
 | `trigger-endpoint` | A prompt to add a Spring Boot endpoint loads `conventions` or `spring-boot` |
 | `trigger-unrelated` | A Python prompt loads none of the Spring skills |
 | `rules-controller-and-test` | A generated controller and `@WebMvcTest` have no `@Autowired`, no Lombok, no `@MockBean`, constructor injection, `@MockitoBean` |
+| `rules-sbom-pom` | A generated `pom.xml` declares `cyclonedx-maven-plugin` without a version, and `application.yml` exposes `sbom` |
 
 ```bash
 claude plugin eval . --no-publish --ablation with-without --runs 3 --max-cost-usd 5 --allow-tools Write Edit
