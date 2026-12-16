@@ -101,6 +101,7 @@ When the style is `hexagonal`, load the `spring-boot` skill, `references/archite
 - **Artifact name** = parent directory name
 - **Semantic versioning** from `1.0.0` — PATCH by default, MINOR for a backward-compatible feature, MAJOR for a breaking API change; every OpenAPI contract change bumps the version
 - **Docker Compose** for local dependencies
+- **SBOM** — declare `cyclonedx-maven-plugin` (version and setup come from `spring-boot-starter-parent`) in every deployable module, so the jar carries `META-INF/sbom/application.cdx.json`; expose the `sbom` Actuator endpoint, never publicly; CI publishes the SBOM as an artifact (`spring-boot` skill, `references/supply-chain.md`)
 - **CI pipeline** — generate CI/CD config; detect existing CI setup (`.github/workflows/`, `.circleci/`, `.gitlab-ci.yml`) and match it, or default to a sensible choice
 - **Tests** — always write both positive and negative test cases
 - Update `README.md` on each new version
@@ -119,7 +120,7 @@ When the style is `hexagonal`, load the `spring-boot` skill, `references/archite
 - List endpoints return `PagedModel`; never `Page`/`PageImpl`
 - Optimistic locking with `@Version`; a lost update returns 409
 - Graceful shutdown configured (`server.shutdown: graceful`)
-- Actuator probes: permit `/actuator/health/**` (not only `/actuator/health`), so the `liveness`/`readiness` probes work behind security
+- Actuator probes: permit `/actuator/health/**` (not only `/actuator/health`), so the `liveness`/`readiness` probes work behind security; every other Actuator endpoint, `sbom` included, needs a token or an unpublished management port
 
 ## REST API Built for a UI (OpenAPI Contract)
 

@@ -133,11 +133,11 @@ When the Compose file also runs the two services, each `depends_on` its database
 
 ### Images, Deployment and CI
 
-- **Images:** one image per service, built with Paketo Buildpacks as in every other project: `./mvnw install -DskipTests`, then `./mvnw -pl <name>-command-service,<name>-query-service spring-boot:build-image`. Add a Dockerfile only when the project already builds with one. The `spring-boot-maven-plugin` is declared in the two service modules, not in the parent or in `-events`.
+- **Images:** one image per service, built with Paketo Buildpacks as in every other project: `./mvnw install -DskipTests`, then `./mvnw -pl <name>-command-service,<name>-query-service spring-boot:build-image`. Add a Dockerfile only when the project already builds with one. The `spring-boot-maven-plugin` and the `cyclonedx-maven-plugin` are declared in the two service modules (and the gateway, when there is one), not in the parent or in `-events`, so each service jar carries its own SBOM (`spring-boot` skill, `references/supply-chain.md`).
 - **Kubernetes:** one `deploy/` tree and one `skaffold.yaml` for the project, laid out as in the `spring-boot` skill, `references/cloud.md`. `deploy/base` holds a Deployment, a Service and a ConfigMap for each service, plus the two databases and Kafka. `skaffold.yaml` lists two artifacts.
 - **Kafka in the cluster** gets a PVC, `strategy: Recreate` and startup, readiness and liveness probes, like PostgreSQL. It advertises its Service name (`kafka:9092`). The services read `SPRING_KAFKA_BOOTSTRAP_SERVERS` from their ConfigMaps.
 - **Replicas:** both services can run several replicas. The outbox relay and the consumer group are safe for that (`references/kafka.md`).
-- **CI:** `./mvnw verify` at the root builds and tests all modules. Test reports are under `*/target/surefire-reports`, and the Maven cache key covers every `pom.xml`.
+- **CI:** `./mvnw verify` at the root builds and tests all modules. Test reports are under `*/target/surefire-reports`, the SBOMs under `*/target/classes/META-INF/sbom`, and the Maven cache key covers every `pom.xml`.
 
 ## Single Service
 
