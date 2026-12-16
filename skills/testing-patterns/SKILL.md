@@ -7,6 +7,15 @@ description: Testing patterns for Spring Boot - JUnit 5, Mockito, MockMvc, Testc
 
 Testing strategies for Spring Boot applications. Always write both positive and negative test cases.
 
+Spring test classes take their beans as constructor parameters, never `@Autowired`. That needs constructor autowiring switched on once per project:
+
+```properties
+# src/test/resources/junit-platform.properties
+spring.test.constructor.autowire.mode=all
+```
+
+When a change may not add that file, annotate the test class with `@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)` instead (`conventions`). The examples in this skill and its references assume the file.
+
 ## When to Use
 - "write tests" / "add test coverage" / "test this"
 - Test failures or debugging test issues

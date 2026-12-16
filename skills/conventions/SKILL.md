@@ -88,7 +88,8 @@ When the style is `hexagonal`, load the `spring-boot` skill, `references/archite
 ## Mandatory Rules
 
 - **No Lombok** — write explicit constructors, getters, setters; use `LoggerFactory.getLogger()` for loggers
-- **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters (JUnit 5 + Spring resolve them)
+- **Constructor injection** — never `@Autowired`, not on fields, setters or in test classes; test classes take their beans as constructor parameters
+- **Test constructor autowiring** — Spring resolves a test class's constructor parameters only when told to. Every project with tests has `src/test/resources/junit-platform.properties` containing `spring.test.constructor.autowire.mode=all`, created with the first test (add the line if the file already exists). When a change may not add that file, put `@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)` (`org.springframework.test.context`) on the test class instead. Without either, JUnit fails with `ParameterResolutionException: No ParameterResolver registered for parameter`; the fix is the setting, never `@Autowired`
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
 - **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)

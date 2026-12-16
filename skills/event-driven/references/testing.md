@@ -25,7 +25,7 @@ With separate services, each service is tested alone against Kafka. No test star
 <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-kafka</artifactId><scope>test</scope></dependency>
 ```
 
-Awaitility comes with the Spring Boot test starters.
+Awaitility comes with the Spring Boot test starters. In a multi-module build, each service module needs its own `src/test/resources/junit-platform.properties` with `spring.test.constructor.autowire.mode=all`, since the test classes take their beans as constructor parameters (`conventions`).
 
 ## Containers
 
