@@ -1,6 +1,6 @@
 ---
 name: conventions
-description: Spring Boot project conventions and mandatory rules. Auto-loads when working with Spring Boot, Java, or Maven projects, and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
+description: Spring Boot project conventions and mandatory rules. Load it before writing, editing or reviewing any Java or Kotlin code, test or build file in a Spring Boot, Java or Maven project (controllers, services, repositories, entities, tests, pom.xml), even for a single class, because generated code must follow these rules; and before a new Spring Boot project or REST API is generated - it asks for the architecture style (layered CRUD, hexagonal, CQRS, Event Sourcing) first. Enforces No-Lombok, constructor injection, RestClient, Flyway for relational databases, Problem Details errors, and other standards; adds OpenAPI contract rules when the API is built for a UI.
 ---
 
 # Spring Boot Project Conventions
