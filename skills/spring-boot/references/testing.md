@@ -19,6 +19,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;   // Testcontainers 2:
 import tools.jackson.databind.json.JsonMapper;              // Jackson 3, not com.fasterxml.jackson.databind.ObjectMapper
 ```
 
+- Test classes take their beans as constructor parameters. That needs `src/test/resources/junit-platform.properties` with `spring.test.constructor.autowire.mode=all`, or `@TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)` on the class (`conventions`). The snippets below assume the file.
 - `@SpringBootTest` no longer provides MockMvc: add `@AutoConfigureMockMvc`.
 - `RestTestClient` needs `spring-boot-resttestclient` (test scope).
 - `@WebMvcTest` needs `spring-boot-starter-webmvc-test`; the other slices follow `spring-boot-starter-<technology>-test`.
