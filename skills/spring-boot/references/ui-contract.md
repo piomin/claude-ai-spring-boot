@@ -31,6 +31,7 @@ Examples use a resource `Person` (tag `Persons`, path `/api/persons`, realm `per
     <version>${springdoc.version}</version> <!-- 3.x for Spring Boot 4 -->
 </dependency>
 <!-- spring-boot-maven-plugin with the build-info goal: BuildProperties and /actuator/info build.version -->
+<!-- cyclonedx-maven-plugin: the SBOM behind /actuator/sbom, never proxied by the UI (supply-chain.md) -->
 ```
 
 ```yaml
@@ -295,7 +296,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: health,info
+        include: health,info,sbom   # sbom needs a token (supply-chain.md)
   endpoint:
     health:
       show-components: always   # components (db, ...) without details
@@ -306,7 +307,7 @@ management:
           include: readinessState,db
 ```
 
-`build-info` fills `/actuator/info` `build.version`, equal to the contract's `info.version`. An integration test asserts both answer without a token, `health` lists `db`, `build.version` equals `info.version`, and `/actuator/env` returns 401 (`testing-patterns`).
+`build-info` fills `/actuator/info` `build.version`, equal to the contract's `info.version`. An integration test asserts both answer without a token, `health` lists `db`, `build.version` equals `info.version`, and `/actuator/env` and `/actuator/sbom` return 401 (`testing-patterns`).
 
 ## 9. README "Connect a UI"
 

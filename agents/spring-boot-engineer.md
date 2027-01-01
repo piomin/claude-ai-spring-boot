@@ -119,8 +119,8 @@ management:
 4. Implement service layer with transaction management *(layered CRUD)*
 5. Build REST controllers with validation *(layered CRUD)*
 6. Add the global exception handler (Problem Details)
-7. Write unit tests (MockitoExtension) and integration tests (@SpringBootTest + Testcontainers with `@ServiceConnection`); with Flyway, assert all migrations are applied; for every changeable relation, test none → A, A → B, A → none
-8. Configure `application.yml` (include defaults above), Docker Compose, CI pipeline; permit `/actuator/health/**` in `SecurityConfig`
+7. Write unit tests (MockitoExtension) and integration tests (@SpringBootTest + Testcontainers with `@ServiceConnection`); with Flyway, assert all migrations are applied; for every changeable relation, test none → A, A → B, A → none; add `SbomTest` (`spring-boot` skill, `references/supply-chain.md`)
+8. Configure `application.yml` (include defaults above), Docker Compose, CI pipeline; permit `/actuator/health/**` in `SecurityConfig`; declare `cyclonedx-maven-plugin` in every deployable module, expose the `sbom` endpoint behind a token, and publish the SBOM from CI (`references/supply-chain.md`)
 9. Run `./mvnw clean verify` and confirm all tests pass, with integration tests running (not skipped)
 10. Update README.md
 
