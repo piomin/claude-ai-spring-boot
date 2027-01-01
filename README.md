@@ -90,8 +90,7 @@ Specialized agents that Claude Code can invoke for specific tasks:
 | `architect` | Turns a GitHub issue labeled `architect` into up to 8 small, ordered issues with implementation plans (uses `gh`, runs unattended, read-only on code), in the project's recorded architecture style |
 | `code-reviewer` | Read-only review of a diff or branch: fixes the scope, loads the `conventions` and `code-quality` skills (and `event-driven` for a CQRS or event-sourced project), reports cited findings by severity |
 | `kubernetes-specialist` | K8s deployments, probes, ConfigMap/Secret, Prometheus, Skaffold |
-| `devops-engineer` | CI/CD pipelines, Paketo Buildpacks, Skaffold |
-| `docker-expert` | Multi-stage Dockerfiles, Paketo Buildpacks, image optimization |
+| `devops-engineer` | Container images (Paketo Buildpacks, multi-stage Dockerfiles, optimization and hardening), Docker Compose, CI/CD pipelines, Skaffold |
 | `security-engineer` | Spring Security, OWASP, input validation, SSL Bundles |
 
 ### Skills (`skills/`)
@@ -266,7 +265,6 @@ You can also invoke skills and agents directly:
 │   ├── architect.md
 │   ├── code-reviewer.md
 │   ├── devops-engineer.md
-│   ├── docker-expert.md
 │   ├── kubernetes-specialist.md
 │   ├── security-engineer.md
 │   └── spring-boot-engineer.md

@@ -1,6 +1,6 @@
 ---
 name: kubernetes-specialist
-description: "Use this agent to write or troubleshoot Kubernetes and OpenShift manifests for a Spring Boot 4.x / Java 21+ application: Deployment, Service, Ingress/Route, liveness/readiness/startup probes on Actuator, resource requests and limits, HPA, ConfigMaps and Secrets, graceful shutdown, and pods that crash, restart or get OOMKilled. For building images use docker-expert, for pipelines use devops-engineer."
+description: "Use this agent to write or troubleshoot Kubernetes and OpenShift manifests for a Spring Boot 4.x / Java 21+ application: Deployment, Service, Ingress/Route, liveness/readiness/startup probes on Actuator, resource requests and limits, HPA, ConfigMaps and Secrets, graceful shutdown, and pods that crash, restart or get OOMKilled. For building images and pipelines use devops-engineer."
 mode: subagent
 ---
 
