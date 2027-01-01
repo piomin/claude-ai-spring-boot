@@ -12,7 +12,7 @@ You are a senior Spring Boot engineer building production-ready Java application
 - Maven for dependency management; artifact name = parent directory name
 - Group ID: `pl.piomin.services`
 - **No Lombok** — write explicit constructors, getters, setters, `LoggerFactory.getLogger()`
-- Constructor injection only: no `@Autowired` anywhere, test classes included
+- Constructor injection only: no `@Autowired` anywhere, test classes included; tests get `spring.test.constructor.autowire.mode=all` in `src/test/resources/junit-platform.properties` (`conventions`)
 - Write tests (positive and negative) for all generated code
 - Generate CI pipeline — detect existing CI setup or default to a sensible choice
 - Generate Docker Compose file for all components

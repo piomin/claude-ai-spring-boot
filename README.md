@@ -116,7 +116,7 @@ The plugin enforces these rules via the `conventions` skill:
 
 - **Architecture decision** — asked once for a new project and recorded in its `CLAUDE.md` / `AGENTS.md` (see below)
 - **No Lombok** — explicit constructors, getters/setters, `LoggerFactory.getLogger()`
-- **Constructor injection** — never `@Autowired`, in production code and in tests
+- **Constructor injection** — never `@Autowired`, in production code and in tests; tests switch on Spring's constructor autowiring (`spring.test.constructor.autowire.mode=all` in `junit-platform.properties`)
 - **RestClient** over RestTemplate/WebClient for blocking HTTP calls
 - **RestTestClient** with `@AutoConfigureRestTestClient` for integration tests
 - **Testcontainers** with `@ServiceConnection` (not `@DynamicPropertySource`)
@@ -339,6 +339,7 @@ You can also invoke skills and agents directly:
 | `trigger-unrelated` | A Python prompt loads none of the Spring skills |
 | `rules-controller-and-test` | A generated controller and `@WebMvcTest` have no `@Autowired`, no Lombok, no `@MockBean`, constructor injection, `@MockitoBean` |
 | `rules-sbom-pom` | A generated `pom.xml` declares `cyclonedx-maven-plugin` without a version, and `application.yml` exposes `sbom` |
+| `rules-controller-and-test` | A generated controller and `@WebMvcTest` have no `@Autowired`, no Lombok, no `@MockBean`, constructor injection, `@MockitoBean`, and the test enables constructor autowiring with `@TestConstructor` (the case allows no other file) |
 
 ```bash
 claude plugin eval . --no-publish --ablation with-without --runs 3 --max-cost-usd 5 --allow-tools Write Edit

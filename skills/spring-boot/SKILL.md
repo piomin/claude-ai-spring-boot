@@ -155,6 +155,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 Every error is RFC 9457 Problem Details with field errors in `errors: [{field, code, message}]`. Full handler (unique constraints, bad sort, documented codes): `references/web.md`.
 
 ### Test Slice
+Constructor parameters need `spring.test.constructor.autowire.mode=all` in `src/test/resources/junit-platform.properties` (`conventions`).
 ```java
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
@@ -215,7 +216,7 @@ Load detailed patterns based on context:
 ## Constraints
 
 ### MUST DO
-- Constructor injection (no field injection)
+- Constructor injection (no field injection); in tests, enable constructor autowiring (`junit-platform.properties`, see `conventions`)
 - `@Valid` on all request bodies
 - `@Transactional` for multi-step writes
 - `@Transactional(readOnly = true)` for reads
