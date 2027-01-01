@@ -86,6 +86,6 @@ Use Dockerfile only when you need full control over the image build process. Pre
 ## Security
 - Scan images with `docker scout` or Trivy; scan the SBOM instead of the image when only the SBOM is at hand (`trivy sbom <file>`)
 - Pin base image versions (digest or specific tag, not `latest`)
-- No secrets in Dockerfile - use build args or runtime env vars
+- No secrets in `ARG`, `ENV` or `COPY`: they persist in the image. A build that needs one mounts it (`RUN --mount=type=secret,id=<id> ...` with `docker build --secret id=<id>,src=<file>`); the application gets its secrets at runtime (env vars or mounted files)
 - Read-only root filesystem where possible
 - Drop all capabilities, add only required ones

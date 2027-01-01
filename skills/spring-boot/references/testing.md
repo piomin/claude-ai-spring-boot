@@ -193,8 +193,8 @@ class UserControllerTest {
     void shouldGetAllUsers() throws Exception {
         // Given
         Page<UserResponse> users = new PageImpl<>(List.of(
-            new UserResponse(1L, "user1@example.com", "user1", 25, true, null, null),
-            new UserResponse(2L, "user2@example.com", "user2", 30, true, null, null)
+            new UserResponse(1L, "user1@example.com", "user1", 25, true, null, null, 0L),
+            new UserResponse(2L, "user2@example.com", "user2", 30, true, null, null, 0L)
         ));
 
         when(userService.findAll(any(Pageable.class))).thenReturn(users);
@@ -227,8 +227,9 @@ class UserControllerTest {
             request.username(),
             request.age(),
             true,
-            LocalDateTime.now(),
-            LocalDateTime.now()
+            Instant.now(),
+            Instant.now(),
+            0L
         );
 
         when(userService.create(any(UserCreateRequest.class))).thenReturn(response);
@@ -461,8 +462,9 @@ class UserReactiveControllerTest {
             "testuser",
             25,
             true,
-            LocalDateTime.now(),
-            LocalDateTime.now()
+            Instant.now(),
+            Instant.now(),
+            0L
         );
 
         when(userService.findById(1L)).thenReturn(Mono.just(user));
@@ -497,8 +499,9 @@ class UserReactiveControllerTest {
             request.username(),
             request.age(),
             true,
-            LocalDateTime.now(),
-            LocalDateTime.now()
+            Instant.now(),
+            Instant.now(),
+            0L
         );
 
         when(userService.create(any(UserCreateRequest.class))).thenReturn(Mono.just(response));

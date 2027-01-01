@@ -40,7 +40,7 @@ public class MdcFilter implements Filter {
 public class OrderService {
     private static final Logger log = LoggerFactory.getLogger(OrderService.class);
 
-    public Order createOrder(OrderRequest request) {
+    public Order createOrder(OrderCreateRequest request) {
         MDC.put("userId", request.userId());
         MDC.put("orderId", String.valueOf(request.orderId()));
 

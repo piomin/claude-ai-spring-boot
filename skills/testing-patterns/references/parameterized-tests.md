@@ -9,7 +9,7 @@ JUnit 5 parameterized tests. Part of the `testing-patterns` skill.
 @ValueSource(strings = {"", " ", "ab"})
 @DisplayName("Should reject invalid usernames")
 void shouldRejectInvalidUsername(String username) {
-    var request = new UserRequest(username, "valid@email.com");
+    var request = new UserCreateRequest(username, "valid@email.com");
 
     assertThatThrownBy(() -> userService.create(request))
         .isInstanceOf(ConstraintViolationException.class);

@@ -16,15 +16,16 @@ public class ProductService {
         this.repo = repo;
     }
 
-    public List<Product> findAll() {
-        return repo.findAll();  // Read-only: skips dirty checking
+    public Page<ProductResponse> findAll(Pageable pageable) {
+        return repo.findAll(pageable).map(ProductResponse::from);  // Read-only: skips dirty checking
     }
 
     @Transactional  // Override: read-write for mutations
-    public Product create(ProductRequest request) {
+    public ProductResponse create(ProductCreateRequest request) {
         var product = new Product();
         product.setName(request.name());
-        return repo.save(product);
+        product.setPrice(request.price());
+        return ProductResponse.from(repo.save(product));
     }
 }
 ```

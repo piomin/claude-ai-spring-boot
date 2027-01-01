@@ -54,7 +54,7 @@ class ProductIntegrationTest {
     @DisplayName("Full CRUD flow works end-to-end")
     void crudFlow() {
         // Create
-        var request = new ProductRequest("Widget", new BigDecimal("10.00"));
+        var request = new ProductCreateRequest("Widget", new BigDecimal("10.00"));
         var created = restTestClient.post()
             .uri("/api/v1/products")
             .contentType(MediaType.APPLICATION_JSON)

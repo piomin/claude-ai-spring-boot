@@ -334,7 +334,7 @@ public class OrderService {
         this.orderRepository = orderRepository;
     }
 
-    public Order processOrder(OrderRequest request) {
+    public Order processOrder(OrderCreateRequest request) {
         return Observation.createNotStarted("order.process", observationRegistry)
             .lowCardinalityKeyValue("order.type", request.type())
             .observe(() -> {

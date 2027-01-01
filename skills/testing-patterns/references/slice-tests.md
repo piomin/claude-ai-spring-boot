@@ -23,12 +23,10 @@ class ProductControllerTest {
     @Test
     @DisplayName("POST /api/v1/products - returns 201")
     void createProduct_validRequest_returns201() throws Exception {
-        var request = new ProductRequest("Widget", new BigDecimal("10.00"));
-        var product = new Product();
-        product.setId(1L);
-        product.setName("Widget");
+        var request = new ProductCreateRequest("Widget", new BigDecimal("10.00"));
+        var response = new ProductResponse(1L, "Widget", new BigDecimal("10.00"), 0L);
 
-        when(productService.create(any())).thenReturn(product);
+        when(productService.create(any())).thenReturn(response);
 
         mockMvc.perform(post("/api/v1/products")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -41,7 +39,7 @@ class ProductControllerTest {
     @Test
     @DisplayName("POST /api/v1/products - blank name returns 400")
     void createProduct_blankName_returns400() throws Exception {
-        var request = new ProductRequest("", new BigDecimal("10.00"));
+        var request = new ProductCreateRequest("", new BigDecimal("10.00"));
 
         mockMvc.perform(post("/api/v1/products")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -85,6 +83,7 @@ class ProductControllerTest {
 ```
 
 - Assert error bodies as Problem Details (`$.status`, `$.errors[*].field`, `$.errors[*].code`), never on `message` texts.
+- With Spring Security in the project, add `@Import(SecurityConfig.class)` and `@WithMockUser`: `@WebMvcTest` does not pick up the `SecurityFilterChain` bean of a `@Configuration` class, and the default chain answers a POST without a CSRF token with 403.
 - `@WebMvcTest` creates no repositories or services: every bean the controller injects needs a `@MockitoBean`, including a repository newly added to an existing controller.
 
 ---
@@ -119,19 +118,19 @@ class ProductRepositoryTest {
         entityManager.persistAndFlush(product);
 
         // When
-        List<Product> results = productRepository
-            .findByNameContainingIgnoreCase("widget");
+        Page<Product> results = productRepository
+            .findByNameContainingIgnoreCase("widget", PageRequest.of(0, 10));
 
         // Then
         assertThat(results).hasSize(1);
-        assertThat(results.get(0).getName()).isEqualTo("Spring Widget");
+        assertThat(results.getContent().getFirst().getName()).isEqualTo("Spring Widget");
     }
 
     @Test
     @DisplayName("Should return empty list when no match")
     void shouldReturnEmptyWhenNoMatch() {
-        List<Product> results = productRepository
-            .findByNameContainingIgnoreCase("nonexistent");
+        Page<Product> results = productRepository
+            .findByNameContainingIgnoreCase("nonexistent", PageRequest.of(0, 10));
 
         assertThat(results).isEmpty();
     }
