@@ -109,7 +109,7 @@ data:
   SERVER_SHUTDOWN: "graceful"
 ```
 
-Configure sensitive values (datasource credentials, JWT signing keys) via Kubernetes Secrets mounted as environment variables or using Config Tree.
+Configure sensitive values (datasource credentials, OAuth2 client secrets) via Kubernetes Secrets mounted as environment variables or using Config Tree.
 
 Spring Boot binds environment variables automatically:
 - `SPRING_DATASOURCE_URL` → `spring.datasource.url`

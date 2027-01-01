@@ -105,7 +105,7 @@ logging:
 ./mvnw spring-boot:run
 
 # Human-readable when needed
-./mvnw spring-boot:run -Dspring.profiles.active=human-logs
+./mvnw spring-boot:run -Dspring-boot.run.profiles=human-logs   # -Dspring.profiles.active does not reach the forked JVM
 ```
 
 ---

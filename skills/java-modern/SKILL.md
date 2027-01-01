@@ -20,8 +20,8 @@ Java 21+ is the baseline. The language features are known; this skill holds only
 - Defensive copy of collections in the compact constructor: `items = List.copyOf(items)`.
 
 ```java
-public record CreateOrderRequest(@NotNull Long customerId, @NotEmpty List<OrderLine> lines) {
-    public CreateOrderRequest {
+public record OrderCreateRequest(@NotNull Long customerId, @NotEmpty List<OrderLine> lines) {
+    public OrderCreateRequest {
         lines = List.copyOf(lines);
     }
 }

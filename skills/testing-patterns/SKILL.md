@@ -53,7 +53,7 @@ class OrderServiceTest {
     @DisplayName("Should create order with valid items")
     void shouldCreateOrder() {
         // Given
-        var request = new OrderRequest(List.of(
+        var request = new OrderCreateRequest(List.of(
             new OrderItem(1L, 2)
         ));
         var product = new Product();
@@ -80,7 +80,7 @@ class OrderServiceTest {
     @DisplayName("Should throw when product not found")
     void shouldThrowWhenProductNotFound() {
         // Given
-        var request = new OrderRequest(List.of(
+        var request = new OrderCreateRequest(List.of(
             new OrderItem(999L, 1)
         ));
         when(productService.findById(999L))
@@ -98,7 +98,7 @@ class OrderServiceTest {
     @Test
     @DisplayName("Should throw when order has no items")
     void shouldThrowWhenNoItems() {
-        var request = new OrderRequest(List.of());
+        var request = new OrderCreateRequest(List.of());
 
         assertThatThrownBy(() -> orderService.create(request))
             .isInstanceOf(IllegalArgumentException.class);

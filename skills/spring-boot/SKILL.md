@@ -40,6 +40,9 @@ public class Product {
     @DecimalMin("0.0")
     private BigDecimal price;
 
+    @Version
+    private Long version;
+
     // Getters/Setters (no Lombok)
 }
 ```
@@ -47,7 +50,7 @@ public class Product {
 ### Repository
 ```java
 public interface ProductRepository extends JpaRepository<Product, Long> {
-    List<Product> findByNameContainingIgnoreCase(String name);
+    Page<Product> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }
 ```
 
@@ -62,14 +65,12 @@ public class ProductService {
         this.repo = repo;
     }
 
-    public List<ProductResponse> search(String name) {
-        return repo.findByNameContainingIgnoreCase(name).stream()
-            .map(ProductResponse::from)
-            .toList();
+    public Page<ProductResponse> search(String name, Pageable pageable) {
+        return repo.findByNameContainingIgnoreCase(name, pageable).map(ProductResponse::from);
     }
 
     @Transactional
-    public ProductResponse create(ProductRequest request) {
+    public ProductResponse create(ProductCreateRequest request) {
         var product = new Product();
         product.setName(request.name());
         product.setPrice(request.price());
@@ -91,28 +92,31 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> search(@RequestParam(defaultValue = "") String name) {
-        return service.search(name);
+    public PagedModel<ProductResponse> search(@RequestParam(defaultValue = "") String name, Pageable pageable) {
+        return new PagedModel<>(service.search(name, pageable));
     }
 
     @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public ProductResponse create(@Valid @RequestBody ProductRequest request) {
-        return service.create(request);
+    public ResponseEntity<ProductResponse> create(@Valid @RequestBody ProductCreateRequest request) {
+        ProductResponse product = service.create(request);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+            .path("/{id}").buildAndExpand(product.id()).toUri();
+        return ResponseEntity.created(location).body(product);
     }
 }
 ```
 
 ### DTOs (Records)
 ```java
-public record ProductRequest(
+public record ProductCreateRequest(
     @NotBlank String name,
     @DecimalMin("0.0") BigDecimal price
 ) {}
 
-public record ProductResponse(Long id, String name, BigDecimal price) {
+public record ProductResponse(Long id, String name, BigDecimal price, Long version) {
     public static ProductResponse from(Product product) {
-        return new ProductResponse(product.getId(), product.getName(), product.getPrice());
+        return new ProductResponse(product.getId(), product.getName(), product.getPrice(),
+            product.getVersion());
     }
 }
 ```
@@ -155,7 +159,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 Every error is RFC 9457 Problem Details with field errors in `errors: [{field, code, message}]`. Full handler (unique constraints, bad sort, documented codes): `references/web.md`.
 
 ### Test Slice
-Constructor parameters need `spring.test.constructor.autowire.mode=all` in `src/test/resources/junit-platform.properties` (`conventions`).
+Constructor parameters need `spring.test.constructor.autowire.mode=all` in `src/test/resources/junit-platform.properties` (`conventions`). With Spring Security in the project, add `@Import(SecurityConfig.class)` and `@WithMockUser`; otherwise the default chain answers a POST with 403.
 ```java
 @WebMvcTest(ProductController.class)
 class ProductControllerTest {
@@ -168,7 +172,7 @@ class ProductControllerTest {
 
     @Test
     void createProduct_validRequest_returns201() throws Exception {
-        var response = new ProductResponse(1L, "Widget", new BigDecimal("10.00"));
+        var response = new ProductResponse(1L, "Widget", new BigDecimal("10.00"), 0L);
         when(service.create(any())).thenReturn(response);
 
         mockMvc.perform(post("/api/v1/products")
@@ -177,6 +181,7 @@ class ProductControllerTest {
                     {"name":"Widget","price":10.0}
                     """))
             .andExpect(status().isCreated())
+            .andExpect(header().string("Location", endsWith("/api/v1/products/1")))
             .andExpect(jsonPath("$.name").value("Widget"));
     }
 }
@@ -301,7 +306,7 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public Mono<ResponseEntity<OrderDto>> getOrder(@PathVariable UUID id) {
+    public Mono<ResponseEntity<OrderResponse>> getOrder(@PathVariable UUID id) {
         return orderService.findById(id)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build());
@@ -309,7 +314,7 @@ public class OrderController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public Mono<OrderDto> createOrder(@Valid @RequestBody CreateOrderRequest request) {
+    public Mono<OrderResponse> createOrder(@Valid @RequestBody OrderCreateRequest request) {
         return orderService.create(request);
     }
 }
