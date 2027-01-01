@@ -1,4 +1,4 @@
-# Spring Boot Plugin for Claude Code (v1.4.0)
+# Spring Boot Plugin for Claude Code (v1.4.1)
 
 A Claude Code plugin with production-ready skills and agents for building Spring Boot 4.x / Java 21+ applications. Install the plugin and start generating your app — the skills and agents guide Claude to follow best practices for REST APIs with Problem Details errors, a selectable architecture style (layered CRUD, hexagonal, CQRS, or CQRS with Event Sourcing), JPA, Flyway database migrations, security, testing, cloud-native deployment, and Kubernetes.
 
@@ -347,11 +347,11 @@ Each run is a real model call: locally it counts against your Claude subscriptio
 
 ## Releases
 
-Pushing a tag without a prefix, for example `1.4.0`, runs `.github/workflows/publish-skills.yml`. It checks the frontmatter of skills and agents and that the tag equals the version in both `plugin.json` files and in the README title, packs `skills/` and `agents/` into `skills.tar.gz`, pushes it as an OCI artifact to `quay.io/pminkows/claude-ai-spring-boot:<tag>` and creates a GitHub release. The workflow needs the repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` (a Quay robot account with write access to the repository). Run `.github/scripts/validate.sh` locally to do the checks before tagging.
+Pushing a tag without a prefix, for example `1.4.1`, runs `.github/workflows/publish-skills.yml`. It checks the frontmatter of skills and agents and that the tag equals the version in both `plugin.json` files and in the README title, packs `skills/` and `agents/` into `skills.tar.gz`, pushes it as an OCI artifact to `quay.io/pminkows/claude-ai-spring-boot:<tag>` and creates a GitHub release. The workflow needs the repository secrets `QUAY_USERNAME` and `QUAY_PASSWORD` (a Quay robot account with write access to the repository). Run `.github/scripts/validate.sh` locally to do the checks before tagging.
 
 ```bash
 # bump the version in both plugin.json files and in the README title, then
-git tag 1.4.0 && git push origin 1.4.0
+git tag 1.4.1 && git push origin 1.4.1
 ```
 
 The artifact is what the [ai-software-factory](https://github.com/piomin/ai-software-factory) pipelines pull with `oras pull`.
